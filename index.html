@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=1.2.0" />
+  <link rel="stylesheet" href="./styles.css?v=1.3.0" />
 </head>
 <body>
 
@@ -129,58 +129,125 @@
       </div>
     </div>
 
-    <!-- START / MISSION BRIEFING OVERLAY -->
-    <div id="startOverlay" class="stage-overlay scanline-subtle">
-      <div class="tactical-panel modal-card">
+    <!-- TITLE SCREEN OVERLAY -->
+    <div id="titleOverlay" class="stage-overlay scanline-subtle">
+      <div class="tactical-panel title-card">
+        <div class="title-emblem" aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" opacity="0.45"/>
+            <circle cx="12" cy="12" r="5" stroke="#38bdf8" stroke-dasharray="3 2.5" opacity="0.7"/>
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+
         <div>
-          <div class="modal-eyebrow">Perimeter Quarantine Protocol • v1.2.0</div>
-          <h2 class="modal-title">BLACKOUT PERIMETER</h2>
-          <p class="modal-desc">Hold the darkened highway until dawn. Sweep the night with searchlight turrets, expose shadow stalkers with flares, and break boss sieges with commander strikes.</p>
+          <div class="title-kicker">Quarantine Sector // Night Defense</div>
+          <h2 class="title-heading">BLACKOUT<br/>PERIMETER</h2>
+          <div class="title-divider"></div>
+          <p class="title-tagline">Sweep the darkened highway with searchlight turrets, expose shadow stalkers with flares, and hold the bunker until dawn.</p>
+        </div>
+
+        <div class="title-cta-wrap">
+          <button id="btnTitleStart" class="primary-btn title-start-btn" type="button">
+            <span>START MISSION</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+
+          <div class="title-secondary-row">
+            <button id="btnTitleSound" class="tactical-btn ctrl-btn" type="button">SFX: On</button>
+            <button id="btnTitleGuide" class="tactical-btn ctrl-btn" type="button">Controls &amp; Intel</button>
+          </div>
+        </div>
+
+        <div id="titleGuideBox" class="title-guide hidden">
+          <div class="shortcuts-grid">
+            <div class="shortcut-item"><span class="kbd-badge">B / 1-5</span><span>Turrets Bubble</span></div>
+            <div class="shortcut-item"><span class="kbd-badge">Q W E R</span><span>Abilities</span></div>
+            <div class="shortcut-item"><span class="kbd-badge">Space</span><span>Call Wave</span></div>
+            <div class="shortcut-item"><span class="kbd-badge">F / P</span><span>Speed / Pause</span></div>
+          </div>
+          <div style="color:#94a3b8;line-height:1.45;">
+            Tap the floating <strong>Turrets</strong> bubble or any empty off-road tile to build. Click a placed turret to upgrade (Mk I–III) or change targeting priority.
+          </div>
+        </div>
+
+        <div id="titleStatsRow" class="title-stats hidden">
+          <div class="title-stat-item">
+            <div class="title-stat-label">Best Wave</div>
+            <div id="titleBestWave" class="mono-num title-stat-val">W0</div>
+          </div>
+          <div class="title-stat-item">
+            <div class="title-stat-label">Eliminations</div>
+            <div id="titleTotalKills" class="mono-num title-stat-val" style="color:#6ee7b7;">0</div>
+          </div>
+          <div class="title-stat-item">
+            <div class="title-stat-label">Sectors Won</div>
+            <div id="titleCleared" class="mono-num title-stat-val" style="color:#fcd34d;">0 / 2</div>
+          </div>
+        </div>
+
+        <div class="title-version mono-num">v1.3.0 • TACTICAL ZOMBIE TOWER DEFENSE</div>
+      </div>
+    </div>
+
+    <!-- MAP SELECT SCREEN OVERLAY -->
+    <div id="startOverlay" class="stage-overlay scanline-subtle hidden">
+      <div class="tactical-panel modal-card">
+        <div class="map-select-head">
+          <div class="map-select-title-wrap">
+            <button id="btnBackToTitle" class="tactical-btn back-btn" type="button">← Title</button>
+            <div>
+              <div class="modal-eyebrow">Deployment Briefing</div>
+              <h2 class="modal-title">SELECT SECTOR</h2>
+            </div>
+          </div>
+          <button id="btnResumeMenu" class="tactical-btn diff-btn hidden" style="padding:8px 14px;" type="button">Resume Run</button>
         </div>
 
         <div class="map-grid">
           <button id="pickMap0" class="tactical-btn selected map-card" type="button">
+            <div class="map-preview-frame">
+              <canvas id="previewMap0" class="map-preview-canvas" width="240" height="144"></canvas>
+            </div>
             <div class="map-card-top">
               <span class="map-card-title">Checkpoint Nine</span>
-              <span class="map-card-tag" style="color:#f59e0b;">Standard</span>
+              <span class="map-card-tag" style="color:#f59e0b;">Highway</span>
             </div>
             <p class="map-card-desc">Winding quarantine highway with open central pockets for overlapping searchlight kill zones.</p>
             <div class="map-card-record mono-num">
-              <span id="recMap0">Best: Wave 0</span>
+              <span id="recMap0">No record yet</span>
               <span id="winMap0"></span>
             </div>
           </button>
+
           <button id="pickMap1" class="tactical-btn map-card" type="button">
+            <div class="map-preview-frame">
+              <canvas id="previewMap1" class="map-preview-canvas" width="240" height="144"></canvas>
+            </div>
             <div class="map-card-top">
               <span class="map-card-title">Dockyard Switchback</span>
-              <span class="map-card-tag" style="color:#38bdf8;">Tactical</span>
+              <span class="map-card-tag" style="color:#38bdf8;">Chokepoint</span>
             </div>
-            <p class="map-card-desc">Long double-hairpin waterfront corridor. Tight chokepoints reward cryo, shotguns, and mortars.</p>
+            <p class="map-card-desc">Long double-hairpin waterfront corridor. Tight bends reward cryo, shotguns, and mortars.</p>
             <div class="map-card-record mono-num">
-              <span id="recMap1">Best: Wave 0</span>
+              <span id="recMap1">No record yet</span>
               <span id="winMap1"></span>
             </div>
           </button>
         </div>
 
-        <div class="modal-footer">
-          <div class="diff-group">
-            <span class="diff-label">Difficulty:</span>
-            <button id="diffNormal" class="tactical-btn selected diff-btn" type="button">Outpost (18 HP)</button>
-            <button id="diffHard" class="tactical-btn diff-btn" type="button">Blackout (12 HP)</button>
-            <button id="diffNightmare" class="tactical-btn diff-btn" type="button" style="color:#fda4af;">Nightmare (8 HP)</button>
+        <div class="diff-panel">
+          <div class="diff-top-row">
+            <div class="diff-group">
+              <span class="diff-label">Threat Level</span>
+              <button id="diffNormal" class="tactical-btn selected diff-btn" type="button">Outpost (18 HP)</button>
+              <button id="diffHard" class="tactical-btn diff-btn" type="button">Blackout (12 HP)</button>
+              <button id="diffNightmare" class="tactical-btn diff-btn" type="button" style="color:#fda4af;">Nightmare (8 HP)</button>
+            </div>
+            <button id="btnStartGame" class="primary-btn deploy-btn" type="button">DEPLOY TO SECTOR</button>
           </div>
-          <div class="action-group">
-            <button id="btnResumeMenu" class="tactical-btn diff-btn hidden" style="padding:10px 14px;" type="button">Resume Run</button>
-            <button id="btnStartGame" class="primary-btn deploy-btn" type="button">DEPLOY DEFENSES</button>
-          </div>
-        </div>
-
-        <div class="shortcuts-grid">
-          <div class="shortcut-item"><span class="kbd-badge">B / 1-5</span><span>Turrets Bubble</span></div>
-          <div class="shortcut-item"><span class="kbd-badge">Q W E R</span><span>Abilities</span></div>
-          <div class="shortcut-item"><span class="kbd-badge">Space</span><span>Call Wave</span></div>
-          <div class="shortcut-item"><span class="kbd-badge">F</span><span>1x / 2x Speed</span></div>
+          <div id="diffBriefText" class="diff-brief mono-num">$185 Salvage • 18 Bunker HP • Standard Horde Scaling</div>
         </div>
       </div>
     </div>
@@ -209,8 +276,9 @@
 
         <div class="end-actions">
           <button id="btnEndless" class="endless-btn hidden" type="button">Continue Endless Mode</button>
-          <button id="btnPlayAgain" class="primary-btn" style="padding:9px 18px;font-size:13px;" type="button">Redeploy Outpost</button>
-          <button id="btnEndMaps" class="tactical-btn" style="padding:9px 15px;font-size:13px;font-weight:700;" type="button">Change Map</button>
+          <button id="btnPlayAgain" class="primary-btn" style="padding:9px 18px;font-size:13px;" type="button">Redeploy</button>
+          <button id="btnEndMaps" class="tactical-btn" style="padding:9px 15px;font-size:13px;font-weight:700;" type="button">Select Map</button>
+          <button id="btnEndTitle" class="tactical-btn" style="padding:9px 14px;font-size:13px;font-weight:700;" type="button">Title</button>
         </div>
       </div>
     </div>
@@ -273,7 +341,7 @@
     // =========================================================================
     // VERSIONING, SAFE LOCAL SAVE MIGRATION & LIVE UPDATE CHECKER
     // =========================================================================
-    const APP_VERSION = '1.2.0';
+    const APP_VERSION = '1.3.0';
     const SAVE_KEY = 'blackout_perimeter_v1';
     const SAVE_SCHEMA = 2;
 
@@ -335,6 +403,17 @@
       if (r1) r1.textContent = m1.bestWave > 0 ? `Best: W${m1.bestWave} (${m1.bestKills} kills)` : 'No record yet';
       if (w0) w0.textContent = badge(m0);
       if (w1) w1.textContent = badge(m1);
+
+      const statsRow = document.getElementById('titleStatsRow');
+      if (statsRow) {
+        const bestWave = Math.max(m0.bestWave || 0, m1.bestWave || 0);
+        const clearedCount = (m0.cleared ? 1 : 0) + (m1.cleared ? 1 : 0);
+        const showStats = career.gamesPlayed > 0 || bestWave > 0 || career.totalKills > 0;
+        statsRow.classList.toggle('hidden', !showStats);
+        document.getElementById('titleBestWave').textContent = bestWave > 0 ? `W${bestWave}` : '—';
+        document.getElementById('titleTotalKills').textContent = String(career.totalKills || 0);
+        document.getElementById('titleCleared').textContent = `${clearedCount} / ${MAPS.length}`;
+      }
     }
 
     let updateNotified = false;
@@ -3039,6 +3118,7 @@
 
       closeBubbles();
       buildMapData(state.mapIdx);
+      document.getElementById('titleOverlay').classList.add('hidden');
       document.getElementById('startOverlay').classList.add('hidden');
       document.getElementById('endOverlay').classList.add('hidden');
       document.getElementById('pauseOverlay').classList.add('hidden');
@@ -3235,12 +3315,123 @@
       updateWaveButton();
     });
 
-    document.getElementById('btnSound').addEventListener('click', () => {
-      sfx.enabled = !sfx.enabled;
+    function syncSoundButtons() {
       const btn = document.getElementById('btnSound');
       btn.textContent = sfx.enabled ? 'SFX On' : 'SFX Off';
       btn.classList.toggle('muted', !sfx.enabled);
+      const tBtn = document.getElementById('btnTitleSound');
+      if (tBtn) {
+        tBtn.textContent = sfx.enabled ? 'SFX: On' : 'SFX: Off';
+        tBtn.classList.toggle('muted', !sfx.enabled);
+      }
+    }
+
+    function toggleSound() {
+      sfx.enabled = !sfx.enabled;
+      syncSoundButtons();
+      if (sfx.enabled) sfx.build();
+    }
+
+    document.getElementById('btnSound').addEventListener('click', toggleSound);
+    document.getElementById('btnTitleSound').addEventListener('click', toggleSound);
+
+    document.getElementById('btnTitleGuide').addEventListener('click', () => {
+      const box = document.getElementById('titleGuideBox');
+      const hidden = box.classList.toggle('hidden');
+      document.getElementById('btnTitleGuide').classList.toggle('selected', !hidden);
     });
+
+    function renderMapPreviews() {
+      MAPS.forEach((map, idx) => {
+        const cv = document.getElementById(`previewMap${idx}`);
+        if (!cv) return;
+        const c = cv.getContext('2d');
+        const pw = cv.width, ph = cv.height;
+        const sx = pw / W, sy = ph / H;
+
+        // Tactical blueprint backdrop
+        c.fillStyle = '#0c131d';
+        c.fillRect(0, 0, pw, ph);
+
+        // Subtle grid lines
+        c.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        c.lineWidth = 1;
+        for (let col = 1; col < COLS; col++) {
+          const x = Math.round(col * TILE * sx) + 0.5;
+          c.beginPath(); c.moveTo(x, 0); c.lineTo(x, ph); c.stroke();
+        }
+        for (let row = 1; row < ROWS; row++) {
+          const y = Math.round(row * TILE * sy) + 0.5;
+          c.beginPath(); c.moveTo(0, y); c.lineTo(pw, y); c.stroke();
+        }
+
+        const pts = map.waypoints.map(([col, row]) => ({
+          x: (col + 0.5) * TILE * sx,
+          y: (row + 0.5) * TILE * sy
+        }));
+
+        // Road outline & asphalt
+        c.save();
+        c.lineCap = 'square';
+        c.lineJoin = 'miter';
+        c.strokeStyle = '#334155';
+        c.lineWidth = TILE * sx * 0.96;
+        c.beginPath();
+        pts.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y));
+        c.stroke();
+
+        c.strokeStyle = '#1e2733';
+        c.lineWidth = TILE * sx * 0.72;
+        c.stroke();
+
+        // Dashed amber route line
+        c.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+        c.lineWidth = 1.5;
+        c.setLineDash([4, 4]);
+        c.stroke();
+        c.setLineDash([]);
+        c.restore();
+
+        // Streetlamp amber glows
+        for (const lamp of map.lamps) {
+          const lx = lamp.x * sx, ly = lamp.y * sy;
+          const g = c.createRadialGradient(lx, ly, 1, lx, ly, 14);
+          g.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+          g.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          c.fillStyle = g;
+          c.beginPath();
+          c.arc(lx, ly, 14, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // Entry chevron
+        const ey = pts[0].y;
+        c.fillStyle = '#f59e0b';
+        c.beginPath();
+        c.moveTo(4, ey - 5);
+        c.lineTo(11, ey);
+        c.lineTo(4, ey + 5);
+        c.closePath();
+        c.fill();
+
+        // Command Bunker marker
+        const bx = (map.bunker.col + 0.5) * TILE * sx;
+        const by = (map.bunker.row + 0.5) * TILE * sy;
+        const bg = c.createRadialGradient(bx, by, 2, bx, by, 22);
+        bg.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
+        bg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        c.fillStyle = bg;
+        c.beginPath();
+        c.arc(bx, by, 22, 0, Math.PI * 2);
+        c.fill();
+
+        c.fillStyle = '#0f172a';
+        c.strokeStyle = '#38bdf8';
+        c.lineWidth = 1.6;
+        c.fillRect(bx - 7, by - 9, 14, 18);
+        c.strokeRect(bx - 7, by - 9, 14, 18);
+      });
+    }
 
     let pendingMapIdx = 0;
     let pendingDifficulty = 'normal';
@@ -3249,9 +3440,17 @@
       document.getElementById('diffNormal').classList.toggle('selected', pendingDifficulty === 'normal');
       document.getElementById('diffHard').classList.toggle('selected', pendingDifficulty === 'hardcore');
       document.getElementById('diffNightmare').classList.toggle('selected', pendingDifficulty === 'nightmare');
+      const d = DIFFICULTIES[pendingDifficulty] || DIFFICULTIES.normal;
+      const brief = document.getElementById('diffBriefText');
+      if (brief) {
+        const threat = pendingDifficulty === 'normal'
+          ? 'Standard Horde Scaling'
+          : (pendingDifficulty === 'hardcore' ? '+28% Enemy HP • +8% Speed' : '+52% Enemy HP • +14% Speed');
+        brief.textContent = `$${d.money} Starting Salvage • ${d.hp} Bunker HP • ${threat}`;
+      }
     }
 
-    document.getElementById('btnMenu').addEventListener('click', () => {
+    function openMapSelect(fromInGame = false) {
       closeBubbles();
       pendingMapIdx = state.mapIdx;
       pendingDifficulty = state.difficulty;
@@ -3260,13 +3459,44 @@
       syncDiffButtons();
       const canResume = state.running && !state.gameOver;
       document.getElementById('btnResumeMenu').classList.toggle('hidden', !canResume);
-      if (canResume) {
+      if (fromInGame && canResume) {
         state.paused = true;
         document.getElementById('btnPause').textContent = 'Resume';
         document.getElementById('pauseOverlay').classList.add('hidden');
       }
       renderCareerRecords();
+      renderMapPreviews();
+      document.getElementById('titleOverlay').classList.add('hidden');
+      document.getElementById('endOverlay').classList.add('hidden');
       document.getElementById('startOverlay').classList.remove('hidden');
+    }
+
+    function openTitleScreen() {
+      closeBubbles();
+      if (state.running && !state.gameOver) {
+        state.paused = true;
+        document.getElementById('btnPause').textContent = 'Resume';
+        document.getElementById('pauseOverlay').classList.add('hidden');
+      }
+      renderCareerRecords();
+      syncSoundButtons();
+      document.getElementById('startOverlay').classList.add('hidden');
+      document.getElementById('endOverlay').classList.add('hidden');
+      document.getElementById('titleOverlay').classList.remove('hidden');
+    }
+
+    document.getElementById('btnTitleStart').addEventListener('click', () => {
+      sfx.init();
+      sfx.build();
+      openMapSelect(false);
+    });
+
+    document.getElementById('btnBackToTitle').addEventListener('click', () => {
+      openTitleScreen();
+    });
+
+    document.getElementById('btnMenu').addEventListener('click', () => {
+      openMapSelect(true);
     });
 
     document.getElementById('btnResumeMenu').addEventListener('click', () => {
@@ -3328,10 +3558,11 @@
     });
     document.getElementById('btnPlayAgain').addEventListener('click', resetGame);
     document.getElementById('btnEndMaps').addEventListener('click', () => {
-      document.getElementById('endOverlay').classList.add('hidden');
-      document.getElementById('btnResumeMenu').classList.add('hidden');
-      renderCareerRecords();
-      document.getElementById('startOverlay').classList.remove('hidden');
+      openMapSelect(false);
+    });
+    document.getElementById('btnEndTitle').addEventListener('click', () => {
+      state.running = false;
+      openTitleScreen();
     });
     document.getElementById('btnEndless').addEventListener('click', () => {
       state.endless = true;
@@ -3349,7 +3580,10 @@
     buildDocks();
     initWeatherParticles();
     buildMapData(0);
+    renderMapPreviews();
     renderCareerRecords();
+    syncDiffButtons();
+    syncSoundButtons();
     updateHud();
     updateAbilityUI();
     checkForUpdate();
@@ -3358,7 +3592,16 @@
     function loop(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-      update(dt);
+      if (!state.running) {
+        // Gentle atmospheric background motion behind Title / Map Select
+        state.time += dt * 0.7;
+        for (const f of state.fogWisps) {
+          f.x += f.vx * dt;
+          if (f.x - f.r > W) { f.x = -f.r; f.y = Math.random() * H; }
+        }
+      } else {
+        update(dt);
+      }
       render();
       requestAnimationFrame(loop);
     }
