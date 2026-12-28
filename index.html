@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=1.0.0" />
+  <link rel="stylesheet" href="./styles.css?v=1.2.0" />
 </head>
 <body>
 
@@ -89,11 +89,36 @@
 
     <!-- ACTIVE ABILITY / PLACEMENT BANNER -->
     <div id="modeBanner" class="mode-banner hidden">
-      Click battlefield to deploy • Right-click or Esc to cancel
+      <span id="modeBannerText">Click battlefield to deploy</span>
+      <button id="btnCancelMode" class="mode-cancel-btn" type="button">Cancel</button>
     </div>
 
     <!-- WAVE INTEL TOAST -->
     <div id="toastMsg" class="toast-msg hidden"></div>
+
+    <!-- FLOATING TURRETS BUBBLE & EXPANDABLE POPOVER -->
+    <div id="towerBubbleWrap" class="tower-bubble-wrap hidden">
+      <div id="towerBubbleMenu" class="tower-bubble-menu hidden" role="dialog" aria-label="Build Turrets">
+        <div class="bubble-menu-head">
+          <span class="deck-label">Defense Turrets</span>
+          <span id="buildHint" class="deck-hint">Tap a turret to place off-road</span>
+          <div class="bubble-menu-actions">
+            <button id="btnBubbleClear" class="bubble-clear-btn hidden" type="button">Clear</button>
+            <button id="btnBubbleClose" class="tactical-btn" style="padding:2px 7px;font-size:11px;font-weight:700;" type="button" title="Close (Esc)">✕</button>
+          </div>
+        </div>
+        <div id="towerDock" class="tower-dock"></div>
+      </div>
+
+      <button id="towerBubbleBtn" class="tower-bubble-btn" type="button" title="Open Turrets Menu (B)" aria-expanded="false" aria-controls="towerBubbleMenu">
+        <span id="towerBubbleIcon"></span>
+        <span id="towerBubbleLabel" class="tower-bubble-label">Turrets</span>
+        <span id="towerBubbleBadge" class="tower-bubble-badge mono-num">5</span>
+      </button>
+    </div>
+
+    <!-- TAP-TILE QUICK-BUILD BUBBLE -->
+    <div id="tileBuildBubble" class="tile-bubble hidden" role="dialog" aria-label="Quick Build Turret"></div>
 
     <!-- PAUSED BANNER (NON-BLOCKING SO PLAYERS CAN INSPECT & BUILD WHILE PAUSED) -->
     <div id="pauseOverlay" class="pause-banner hidden">
@@ -108,7 +133,7 @@
     <div id="startOverlay" class="stage-overlay scanline-subtle">
       <div class="tactical-panel modal-card">
         <div>
-          <div class="modal-eyebrow">Perimeter Quarantine Protocol • v1.1.0</div>
+          <div class="modal-eyebrow">Perimeter Quarantine Protocol • v1.2.0</div>
           <h2 class="modal-title">BLACKOUT PERIMETER</h2>
           <p class="modal-desc">Hold the darkened highway until dawn. Sweep the night with searchlight turrets, expose shadow stalkers with flares, and break boss sieges with commander strikes.</p>
         </div>
@@ -152,7 +177,7 @@
         </div>
 
         <div class="shortcuts-grid">
-          <div class="shortcut-item"><span class="kbd-badge">1-5</span><span>Select Turret</span></div>
+          <div class="shortcut-item"><span class="kbd-badge">B / 1-5</span><span>Turrets Bubble</span></div>
           <div class="shortcut-item"><span class="kbd-badge">Q W E R</span><span>Abilities</span></div>
           <div class="shortcut-item"><span class="kbd-badge">Space</span><span>Call Wave</span></div>
           <div class="shortcut-item"><span class="kbd-badge">F</span><span>1x / 2x Speed</span></div>
@@ -224,26 +249,20 @@
     </div>
   </section>
 
-  <!-- BOTTOM COMMAND DECK: TURRETS + ABILITIES + WAVE CALL -->
+  <!-- COMPACT BOTTOM COMMAND DECK: ABILITIES + WAVE CALL -->
   <section class="container command-deck">
-    <div class="tactical-panel deck-panel">
-      <div class="deck-head">
-        <span class="deck-label">Defense Emplacements</span>
-        <span id="buildHint" class="deck-hint">Click a turret, then place off-road</span>
-      </div>
-      <div id="towerDock" class="tower-dock"></div>
-    </div>
-
     <div class="tactical-panel deck-panel">
       <div class="deck-head">
         <span class="deck-label">Commander Support</span>
         <span id="waveIntel" class="deck-intel">Next W1: 14 Walkers</span>
       </div>
-      <div id="abilityDock" class="ability-dock"></div>
-      <button id="btnNextWave" class="primary-btn wave-btn" type="button">
-        <span id="waveBtnText">DEPLOY WAVE 1</span>
-        <span id="waveBtnSub" class="mono-num wave-btn-sub">[Space]</span>
-      </button>
+      <div class="deck-controls-row">
+        <div id="abilityDock" class="ability-dock"></div>
+        <button id="btnNextWave" class="primary-btn wave-btn" type="button">
+          <span id="waveBtnText">DEPLOY WAVE 1</span>
+          <span id="waveBtnSub" class="mono-num wave-btn-sub">[Space]</span>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -254,7 +273,7 @@
     // =========================================================================
     // VERSIONING, SAFE LOCAL SAVE MIGRATION & LIVE UPDATE CHECKER
     // =========================================================================
-    const APP_VERSION = '1.1.0';
+    const APP_VERSION = '1.2.0';
     const SAVE_KEY = 'blackout_perimeter_v1';
     const SAVE_SCHEMA = 2;
 
@@ -696,9 +715,11 @@
       rainDrops: [],
       fogWisps: [],
 
-      selectedBuild: 'mg',
+      selectedBuild: null,
       selectedTower: null,
       armedAbility: null,
+      towerBubbleOpen: false,
+      quickBuildTile: null,
       hoverTile: null,
       mouse: { x: -100, y: -100, inside: false },
 
@@ -2549,6 +2570,19 @@
         return;
       }
 
+      if (state.quickBuildTile) {
+        const { col, row } = state.quickBuildTile;
+        const pulse = 0.55 + 0.35 * Math.sin(state.time * 8);
+        ctx.save();
+        ctx.strokeStyle = `rgba(245, 158, 11, ${pulse})`;
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(col * TILE + 2, row * TILE + 2, TILE - 4, TILE - 4);
+        ctx.fillRect(col * TILE + 2, row * TILE + 2, TILE - 4, TILE - 4);
+        ctx.restore();
+      }
+
       if (state.selectedBuild && state.hoverTile) {
         const { col, row } = state.hoverTile;
         const def = TOWER_DEFS[state.selectedBuild];
@@ -2588,9 +2622,80 @@
       return `<svg class="svg-icon" viewBox="0 0 24 24" fill="none">${paths[typeId]}</svg>`;
     }
 
+    function bubbleDefaultSvg() {
+      return `<svg class="svg-icon" viewBox="0 0 24 24" fill="none">
+        <rect x="4" y="9" width="11" height="10" rx="2.5" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
+        <rect x="13" y="11" width="7" height="2.5" rx="1" fill="#fcd34d"/>
+        <rect x="13" y="14.5" width="7" height="2.5" rx="1" fill="#fcd34d"/>
+        <path d="M9.5 3.5v4M7.5 5.5h4" stroke="#fcd34d" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function closeBubbles() {
+      state.towerBubbleOpen = false;
+      state.quickBuildTile = null;
+      document.getElementById('towerBubbleMenu').classList.add('hidden');
+      document.getElementById('tileBuildBubble').classList.add('hidden');
+      document.getElementById('towerBubbleBtn').setAttribute('aria-expanded', 'false');
+      document.getElementById('towerBubbleBtn').classList.remove('open');
+    }
+
+    function setTowerBubbleOpen(open) {
+      state.towerBubbleOpen = open;
+      if (open) {
+        state.quickBuildTile = null;
+        document.getElementById('tileBuildBubble').classList.add('hidden');
+      }
+      document.getElementById('towerBubbleMenu').classList.toggle('hidden', !open);
+      const btn = document.getElementById('towerBubbleBtn');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.classList.toggle('open', open);
+    }
+
+    function openTileBubble(col, row) {
+      if (!state.grid[row] || state.grid[row][col] !== 'empty') return;
+      state.towerBubbleOpen = false;
+      document.getElementById('towerBubbleMenu').classList.add('hidden');
+      document.getElementById('towerBubbleBtn').setAttribute('aria-expanded', 'false');
+      document.getElementById('towerBubbleBtn').classList.remove('open');
+      state.selectedTower = null;
+      state.quickBuildTile = { col, row };
+      updateInspector();
+
+      const bubble = document.getElementById('tileBuildBubble');
+      updateTileBubbleAffordability();
+      bubble.classList.remove('hidden');
+
+      const stage = canvas.parentElement;
+      const stageW = stage.clientWidth || W;
+      const stageH = stage.clientHeight || H;
+      const px = ((col + 0.5) / COLS) * stageW;
+      const py = ((row + 0.5) / ROWS) * stageH;
+      const bw = bubble.offsetWidth || 310;
+      const bh = bubble.offsetHeight || 66;
+
+      let left = px - bw * 0.5;
+      let top = py - bh - 26;
+      if (top < 10) top = py + 26;
+      left = Math.max(8, Math.min(stageW - bw - 8, left));
+      top = Math.max(8, Math.min(stageH - bh - 8, top));
+      bubble.style.left = `${Math.round(left)}px`;
+      bubble.style.top = `${Math.round(top)}px`;
+    }
+
+    function updateTileBubbleAffordability() {
+      for (const def of Object.values(TOWER_DEFS)) {
+        const btn = document.getElementById(`tile-build-${def.id}`);
+        if (btn) btn.disabled = state.money < def.cost;
+      }
+    }
+
     function buildDocks() {
       const towerDock = document.getElementById('towerDock');
       towerDock.innerHTML = '';
+      const tileBubble = document.getElementById('tileBuildBubble');
+      tileBubble.innerHTML = '';
+
       for (const def of Object.values(TOWER_DEFS)) {
         const btn = document.createElement('button');
         btn.id = `build-${def.id}`;
@@ -2600,6 +2705,7 @@
           <span class="kbd-badge hide-mobile">${def.key}</span>
           <div>${towerIconSvg(def.id)}</div>
           <div class="tower-card-name">${def.short}</div>
+          <div class="tower-card-role hide-mobile">${def.role}</div>
           <div class="mono-num tower-card-cost">$${def.cost}</div>
         `;
         btn.title = `${def.name} ($${def.cost}) — ${def.tiers[0].desc}`;
@@ -2607,12 +2713,40 @@
           state.armedAbility = null;
           state.selectedBuild = (state.selectedBuild === def.id) ? null : def.id;
           state.selectedTower = null;
+          setTowerBubbleOpen(false);
           updateDockUI();
           updateAbilityUI();
           updateInspector();
         });
         towerDock.appendChild(btn);
+
+        const qBtn = document.createElement('button');
+        qBtn.id = `tile-build-${def.id}`;
+        qBtn.type = 'button';
+        qBtn.className = 'tile-bubble-item';
+        qBtn.title = `Build ${def.name} ($${def.cost})`;
+        qBtn.innerHTML = `${towerIconSvg(def.id)}<span class="mono-num tile-bubble-cost">$${def.cost}</span>`;
+        qBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!state.quickBuildTile) return;
+          const { col, row } = state.quickBuildTile;
+          if (placeTower(col, row, def.id)) {
+            closeBubbles();
+          }
+        });
+        tileBubble.appendChild(qBtn);
       }
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'tile-bubble-close';
+      closeBtn.title = 'Close';
+      closeBtn.textContent = '✕';
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeBubbles();
+      });
+      tileBubble.appendChild(closeBtn);
 
       const abilityDock = document.getElementById('abilityDock');
       abilityDock.innerHTML = '';
@@ -2630,36 +2764,80 @@
           </div>
           <span id="ab-cd-${ab.id}" class="mono-num ability-cd ready">READY</span>
         `;
-        btn.addEventListener('click', () => activateAbility(ab.id));
+        btn.addEventListener('click', () => {
+          closeBubbles();
+          activateAbility(ab.id);
+        });
         abilityDock.appendChild(btn);
       }
     }
 
-    function updateDockUI() {
-      for (const def of Object.values(TOWER_DEFS)) {
-        const btn = document.getElementById(`build-${def.id}`);
-        if (!btn) continue;
-        btn.classList.toggle('selected', state.selectedBuild === def.id);
-        btn.disabled = state.money < def.cost;
-      }
-      const hint = document.getElementById('buildHint');
-      if (state.selectedBuild) {
+    function updateModeBanner() {
+      const banner = document.getElementById('modeBanner');
+      const txt = document.getElementById('modeBannerText');
+      if (state.armedAbility) {
+        const ab = ABILITY_DEFS.find(a => a.id === state.armedAbility);
+        txt.textContent = `TARGETING ${ab.name.toUpperCase()} — Tap battlefield to deploy`;
+        banner.classList.remove('hidden', 'build-mode');
+      } else if (state.selectedBuild) {
         const d = TOWER_DEFS[state.selectedBuild];
-        hint.textContent = `${d.name}: ${d.tiers[0].desc}`;
+        txt.textContent = `PLACING ${d.name.toUpperCase()} ($${d.cost}) — Tap any off-road tile`;
+        banner.classList.remove('hidden');
+        banner.classList.add('build-mode');
       } else {
-        hint.textContent = 'Click any placed turret to upgrade or change targeting';
+        banner.classList.add('hidden');
+        banner.classList.remove('build-mode');
       }
     }
 
-    function updateAbilityUI() {
-      const banner = document.getElementById('modeBanner');
-      if (state.armedAbility) {
-        const ab = ABILITY_DEFS.find(a => a.id === state.armedAbility);
-        banner.textContent = `TARGETING ${ab.name.toUpperCase()} — Click battlefield to deploy • Right-click/Esc to cancel`;
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
+    function updateDockUI() {
+      let affordableCount = 0;
+      for (const def of Object.values(TOWER_DEFS)) {
+        const canAfford = state.money >= def.cost;
+        if (canAfford) affordableCount++;
+        const btn = document.getElementById(`build-${def.id}`);
+        if (!btn) continue;
+        btn.classList.toggle('selected', state.selectedBuild === def.id);
+        btn.disabled = !canAfford;
       }
+      updateTileBubbleAffordability();
+
+      // Auto-clear selected build if player can no longer afford it
+      if (state.selectedBuild && state.money < TOWER_DEFS[state.selectedBuild].cost) {
+        state.selectedBuild = null;
+      }
+
+      const wrap = document.getElementById('towerBubbleWrap');
+      wrap.classList.toggle('hidden', !state.running || state.gameOver);
+
+      const bubbleBtn = document.getElementById('towerBubbleBtn');
+      const bubbleIcon = document.getElementById('towerBubbleIcon');
+      const bubbleLabel = document.getElementById('towerBubbleLabel');
+      const bubbleBadge = document.getElementById('towerBubbleBadge');
+      const clearBtn = document.getElementById('btnBubbleClear');
+      const hint = document.getElementById('buildHint');
+
+      if (state.selectedBuild) {
+        const d = TOWER_DEFS[state.selectedBuild];
+        bubbleBtn.classList.add('armed');
+        bubbleIcon.innerHTML = towerIconSvg(d.id);
+        bubbleLabel.textContent = d.short;
+        bubbleBadge.textContent = `$${d.cost}`;
+        clearBtn.classList.remove('hidden');
+        hint.textContent = `${d.name}: ${d.tiers[0].desc}`;
+      } else {
+        bubbleBtn.classList.remove('armed');
+        bubbleIcon.innerHTML = bubbleDefaultSvg();
+        bubbleLabel.textContent = 'Turrets';
+        bubbleBadge.textContent = String(affordableCount);
+        clearBtn.classList.add('hidden');
+        hint.textContent = 'Pick a turret, or tap any empty tile';
+      }
+      updateModeBanner();
+    }
+
+    function updateAbilityUI() {
+      updateModeBanner();
 
       for (const ab of ABILITY_DEFS) {
         const btn = document.getElementById(`ability-${ab.id}`);
@@ -2785,6 +2963,11 @@
     function triggerGameOver(victory) {
       state.gameOver = !victory;
       state.paused = victory;
+      state.selectedBuild = null;
+      state.armedAbility = null;
+      closeBubbles();
+      updateDockUI();
+      updateAbilityUI();
       recordRunProgress(victory);
 
       const overlay = document.getElementById('endOverlay');
@@ -2846,7 +3029,7 @@
       state.airstrikes = [];
       state.floatTexts = [];
       state.spawnQueue = [];
-      state.selectedBuild = 'mg';
+      state.selectedBuild = null;
       state.selectedTower = null;
       state.armedAbility = null;
       state.overdriveTimer = 0;
@@ -2854,6 +3037,7 @@
       state.shake = 0;
       state.baseAlarm = 0;
 
+      closeBubbles();
       buildMapData(state.mapIdx);
       document.getElementById('startOverlay').classList.add('hidden');
       document.getElementById('endOverlay').classList.add('hidden');
@@ -2864,7 +3048,7 @@
       updateHud();
       updateAbilityUI();
       updateInspector();
-      showToast(`${diff.name.toUpperCase()} MODE — Place turrets, then press DEPLOY WAVE 1`);
+      showToast(`${diff.name.toUpperCase()} — Tap the Turrets bubble or any off-road tile to build`);
     }
 
     // =========================================================================
@@ -2900,6 +3084,7 @@
       state.armedAbility = null;
       state.selectedBuild = null;
       state.selectedTower = null;
+      closeBubbles();
       updateDockUI();
       updateAbilityUI();
       updateInspector();
@@ -2915,7 +3100,13 @@
       state.mouse.y = pos.y;
 
       if (state.armedAbility) {
+        closeBubbles();
         activateAbility(state.armedAbility, pos.x, pos.y);
+        return;
+      }
+
+      if (state.towerBubbleOpen && !state.selectedBuild) {
+        setTowerBubbleOpen(false);
         return;
       }
 
@@ -2924,6 +3115,7 @@
 
       const existing = state.towers.find(t => t.col === col && t.row === row);
       if (existing) {
+        closeBubbles();
         state.selectedTower = existing;
         state.selectedBuild = null;
         updateDockUI();
@@ -2932,8 +3124,19 @@
       }
 
       if (state.selectedBuild) {
+        closeBubbles();
         placeTower(col, row, state.selectedBuild);
+        return;
+      }
+
+      if (state.grid[row] && state.grid[row][col] === 'empty') {
+        if (state.quickBuildTile && state.quickBuildTile.col === col && state.quickBuildTile.row === row) {
+          closeBubbles();
+        } else {
+          openTileBubble(col, row);
+        }
       } else {
+        closeBubbles();
         state.selectedTower = null;
         updateInspector();
       }
@@ -2946,21 +3149,27 @@
         state.armedAbility = null;
         state.selectedBuild = null;
         state.selectedTower = null;
+        closeBubbles();
         updateDockUI();
         updateAbilityUI();
         updateInspector();
+      } else if (k === 'b') {
+        state.armedAbility = null;
+        setTowerBubbleOpen(!state.towerBubbleOpen);
+        updateAbilityUI();
       } else if (k >= '1' && k <= '5') {
         const ids = Object.keys(TOWER_DEFS);
         state.armedAbility = null;
         state.selectedBuild = ids[Number(k) - 1];
         state.selectedTower = null;
+        closeBubbles();
         updateDockUI();
         updateAbilityUI();
         updateInspector();
-      } else if (k === 'q') activateAbility('flare');
-      else if (k === 'w') activateAbility('cryo');
-      else if (k === 'e') activateAbility('overdrive');
-      else if (k === 'r') activateAbility('airstrike');
+      } else if (k === 'q') { closeBubbles(); activateAbility('flare'); }
+      else if (k === 'w') { closeBubbles(); activateAbility('cryo'); }
+      else if (k === 'e') { closeBubbles(); activateAbility('overdrive'); }
+      else if (k === 'r') { closeBubbles(); activateAbility('airstrike'); }
       else if (k === ' ') {
         e.preventDefault();
         if (!state.waveActive && !state.paused) startNextWave();
@@ -2969,6 +3178,35 @@
       } else if (k === 'p') {
         togglePause();
       }
+    });
+
+    document.getElementById('towerBubbleBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      sfx.init();
+      state.armedAbility = null;
+      setTowerBubbleOpen(!state.towerBubbleOpen);
+      updateAbilityUI();
+    });
+
+    document.getElementById('btnBubbleClose').addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTowerBubbleOpen(false);
+    });
+
+    document.getElementById('btnBubbleClear').addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.selectedBuild = null;
+      setTowerBubbleOpen(false);
+      updateDockUI();
+    });
+
+    document.getElementById('btnCancelMode').addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.armedAbility = null;
+      state.selectedBuild = null;
+      closeBubbles();
+      updateDockUI();
+      updateAbilityUI();
     });
 
     function toggleSpeed() {
@@ -3014,6 +3252,7 @@
     }
 
     document.getElementById('btnMenu').addEventListener('click', () => {
+      closeBubbles();
       pendingMapIdx = state.mapIdx;
       pendingDifficulty = state.difficulty;
       document.getElementById('pickMap0').classList.toggle('selected', pendingMapIdx === 0);
