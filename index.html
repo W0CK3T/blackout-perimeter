@@ -108,7 +108,7 @@
     <div id="startOverlay" class="stage-overlay scanline-subtle">
       <div class="tactical-panel modal-card">
         <div>
-          <div class="modal-eyebrow">Perimeter Quarantine Protocol • v1.0.0</div>
+          <div class="modal-eyebrow">Perimeter Quarantine Protocol • v1.1.0</div>
           <h2 class="modal-title">BLACKOUT PERIMETER</h2>
           <p class="modal-desc">Hold the darkened highway until dawn. Sweep the night with searchlight turrets, expose shadow stalkers with flares, and break boss sieges with commander strikes.</p>
         </div>
@@ -141,8 +141,9 @@
         <div class="modal-footer">
           <div class="diff-group">
             <span class="diff-label">Difficulty:</span>
-            <button id="diffNormal" class="tactical-btn selected diff-btn" type="button">Outpost (20 HP)</button>
+            <button id="diffNormal" class="tactical-btn selected diff-btn" type="button">Outpost (18 HP)</button>
             <button id="diffHard" class="tactical-btn diff-btn" type="button">Blackout (12 HP)</button>
+            <button id="diffNightmare" class="tactical-btn diff-btn" type="button" style="color:#fda4af;">Nightmare (8 HP)</button>
           </div>
           <div class="action-group">
             <button id="btnResumeMenu" class="tactical-btn diff-btn hidden" style="padding:10px 14px;" type="button">Resume Run</button>
@@ -200,7 +201,7 @@
           <span id="inspTier" class="insp-tier">MK I</span>
           <span id="inspKills" class="insp-kills mono-num">0 kills</span>
         </div>
-        <div id="inspStats" class="insp-stats mono-num">DMG 14 • ROF 4.2/s • RNG 155 • AP 0%</div>
+        <div id="inspStats" class="insp-stats mono-num">DMG 11 • ROF 4.0/s • RNG 150 • AP 0%</div>
       </div>
     </div>
 
@@ -215,7 +216,7 @@
 
       <button id="btnUpgrade" class="upgrade-btn" type="button">
         <span id="btnUpgradeLabel">Upgrade</span>
-        <span id="btnUpgradeCost" class="mono-num upgrade-cost">$90</span>
+        <span id="btnUpgradeCost" class="mono-num upgrade-cost">$110</span>
       </button>
 
       <button id="btnSell" class="sell-btn mono-num" type="button">Sell +$53</button>
@@ -236,7 +237,7 @@
     <div class="tactical-panel deck-panel">
       <div class="deck-head">
         <span class="deck-label">Commander Support</span>
-        <span id="waveIntel" class="deck-intel">Next W1: 10 Walkers</span>
+        <span id="waveIntel" class="deck-intel">Next W1: 14 Walkers</span>
       </div>
       <div id="abilityDock" class="ability-dock"></div>
       <button id="btnNextWave" class="primary-btn wave-btn" type="button">
@@ -253,9 +254,9 @@
     // =========================================================================
     // VERSIONING, SAFE LOCAL SAVE MIGRATION & LIVE UPDATE CHECKER
     // =========================================================================
-    const APP_VERSION = '1.0.0';
+    const APP_VERSION = '1.1.0';
     const SAVE_KEY = 'blackout_perimeter_v1';
-    const SAVE_SCHEMA = 1;
+    const SAVE_SCHEMA = 2;
 
     function defaultCareer() {
       return {
@@ -263,8 +264,8 @@
         totalKills: 0,
         gamesPlayed: 0,
         maps: {
-          checkpoint: { bestWave: 0, bestKills: 0, cleared: false, hardcoreCleared: false },
-          dockyard:   { bestWave: 0, bestKills: 0, cleared: false, hardcoreCleared: false }
+          checkpoint: { bestWave: 0, bestKills: 0, cleared: false, hardcoreCleared: false, nightmareCleared: false },
+          dockyard:   { bestWave: 0, bestKills: 0, cleared: false, hardcoreCleared: false, nightmareCleared: false }
         }
       };
     }
@@ -310,10 +311,11 @@
       const r1 = document.getElementById('recMap1');
       const w0 = document.getElementById('winMap0');
       const w1 = document.getElementById('winMap1');
+      const badge = (m) => m.nightmareCleared ? '☠ NIGHTMARE' : (m.hardcoreCleared ? '★ BLACKOUT' : (m.cleared ? '✓ CLEARED' : ''));
       if (r0) r0.textContent = m0.bestWave > 0 ? `Best: W${m0.bestWave} (${m0.bestKills} kills)` : 'No record yet';
       if (r1) r1.textContent = m1.bestWave > 0 ? `Best: W${m1.bestWave} (${m1.bestKills} kills)` : 'No record yet';
-      if (w0) w0.textContent = m0.hardcoreCleared ? '★ BLACKOUT' : (m0.cleared ? '✓ CLEARED' : '');
-      if (w1) w1.textContent = m1.hardcoreCleared ? '★ BLACKOUT' : (m1.cleared ? '✓ CLEARED' : '');
+      if (w0) w0.textContent = badge(m0);
+      if (w1) w1.textContent = badge(m1);
     }
 
     let updateNotified = false;
@@ -394,6 +396,12 @@
       }
     ];
 
+    const DIFFICULTIES = {
+      normal:    { id: 'normal',    name: 'Outpost',   hp: 18, money: 185, hpMul: 1.0,  spdMul: 1.0  },
+      hardcore:  { id: 'hardcore',  name: 'Blackout',  hp: 12, money: 160, hpMul: 1.28, spdMul: 1.08 },
+      nightmare: { id: 'nightmare', name: 'Nightmare', hp: 8,  money: 145, hpMul: 1.52, spdMul: 1.14 }
+    };
+
     const TOWER_DEFS = {
       mg: {
         id: 'mg',
@@ -401,15 +409,15 @@
         name: 'Sentry MG',
         short: 'Sentry',
         role: 'Rapid Fire',
-        cost: 70,
+        cost: 75,
         color: '#f59e0b',
         lightColor: 'rgba(255, 224, 150, 0.24)',
-        lightArc: 0.42,
-        lightRangeMul: 1.15,
+        lightArc: 0.40,
+        lightRangeMul: 1.12,
         tiers: [
-          { title: 'Sentry MG', dmg: 14, rof: 4.2, range: 155, pen: 0.0, splash: 0, slow: 0, desc: 'Fast golden tracers' },
-          { title: 'Twin-Link MG', dmg: 22, rof: 5.4, range: 172, pen: 0.2, splash: 0, slow: 0, upgradeCost: 90, desc: '+AP rounds & ROF' },
-          { title: 'Vulcan Minigun', dmg: 31, rof: 8.2, range: 192, pen: 0.35, splash: 0, slow: 0, upgradeCost: 165, desc: 'Blistering suppression' }
+          { title: 'Sentry MG', dmg: 11, rof: 4.0, range: 150, pen: 0.0, splash: 0, slow: 0, desc: 'Fast golden tracers' },
+          { title: 'Twin-Link MG', dmg: 17, rof: 5.0, range: 165, pen: 0.15, splash: 0, slow: 0, upgradeCost: 110, desc: '+AP rounds & ROF' },
+          { title: 'Vulcan Minigun', dmg: 24, rof: 7.2, range: 185, pen: 0.25, splash: 0, slow: 0, upgradeCost: 210, desc: 'Blistering suppression' }
         ]
       },
       shotgun: {
@@ -418,15 +426,15 @@
         name: 'Scatter Bunker',
         short: 'Shotgun',
         role: 'Crowd Control',
-        cost: 100,
+        cost: 105,
         color: '#fb923c',
         lightColor: 'rgba(255, 195, 130, 0.26)',
-        lightArc: 0.72,
-        lightRangeMul: 1.2,
+        lightArc: 0.68,
+        lightRangeMul: 1.16,
         tiers: [
-          { title: 'Scatter Bunker', dmg: 12, pellets: 6, rof: 1.15, range: 122, pen: 0.1, kb: 9, burn: 0, desc: '6-pellet stagger blast' },
-          { title: 'Riot Auto-Shotgun', dmg: 17, pellets: 8, rof: 1.45, range: 136, pen: 0.2, kb: 12, burn: 0, upgradeCost: 115, desc: '8 pellets + knockback' },
-          { title: "Dragon's Breath", dmg: 24, pellets: 9, rof: 1.75, range: 148, pen: 0.35, kb: 14, burn: 18, upgradeCost: 185, desc: 'Incendiary shells' }
+          { title: 'Scatter Bunker', dmg: 10, pellets: 6, rof: 1.05, range: 118, pen: 0.05, kb: 8, burn: 0, desc: '6-pellet stagger blast' },
+          { title: 'Riot Auto-Shotgun', dmg: 14, pellets: 7, rof: 1.30, range: 130, pen: 0.15, kb: 10, burn: 0, upgradeCost: 135, desc: '7 pellets + knockback' },
+          { title: "Dragon's Breath", dmg: 19, pellets: 8, rof: 1.55, range: 142, pen: 0.25, kb: 12, burn: 15, upgradeCost: 230, desc: 'Incendiary shells' }
         ]
       },
       sniper: {
@@ -435,15 +443,15 @@
         name: 'Sniper Watch',
         short: 'Sniper',
         role: 'Armor Piercer',
-        cost: 130,
+        cost: 140,
         color: '#ef4444',
         lightColor: 'rgba(255, 240, 210, 0.2)',
-        lightArc: 0.24,
-        lightRangeMul: 1.05,
+        lightArc: 0.22,
+        lightRangeMul: 1.02,
         tiers: [
-          { title: 'Sniper Watch', dmg: 78, rof: 0.65, range: 275, pen: 0.85, pierce: 1, critLit: 1.35, desc: 'Laser-guided AP rifle' },
-          { title: 'Marksman Rail', dmg: 135, rof: 0.78, range: 315, pen: 1.0, pierce: 2, critLit: 1.45, upgradeCost: 145, desc: 'Pierces 2 targets' },
-          { title: 'Barrett .50 Cal', dmg: 235, rof: 0.92, range: 360, pen: 1.0, pierce: 2, critLit: 1.6, splash: 42, upgradeCost: 220, desc: 'Armor shred + shockwave' }
+          { title: 'Sniper Watch', dmg: 64, rof: 0.58, range: 265, pen: 0.80, pierce: 1, critLit: 1.25, desc: 'Laser-guided AP rifle' },
+          { title: 'Marksman Rail', dmg: 112, rof: 0.68, range: 305, pen: 0.95, pierce: 2, critLit: 1.32, upgradeCost: 175, desc: 'Pierces 2 targets' },
+          { title: 'Barrett .50 Cal', dmg: 195, rof: 0.80, range: 345, pen: 1.0, pierce: 2, critLit: 1.40, splash: 38, upgradeCost: 275, desc: 'Armor shred + shockwave' }
         ]
       },
       cryo: {
@@ -452,15 +460,15 @@
         name: 'Cryo Emitter',
         short: 'Cryo',
         role: 'Freeze + Amp',
-        cost: 110,
+        cost: 115,
         color: '#38bdf8',
         lightColor: 'rgba(90, 210, 255, 0.28)',
-        lightArc: 0.62,
-        lightRangeMul: 1.12,
+        lightArc: 0.58,
+        lightRangeMul: 1.1,
         tiers: [
-          { title: 'Cryo Emitter', dmg: 14, rof: 1.4, range: 145, pen: 0.5, splash: 48, slow: 0.42, slowDur: 2.6, amp: 1.18, desc: 'Slows 42% & chills' },
-          { title: 'Sub-Zero Array', dmg: 24, rof: 1.65, range: 162, pen: 0.65, splash: 64, slow: 0.54, slowDur: 3.2, amp: 1.25, upgradeCost: 120, desc: 'Wide chill +25% dmg taken' },
-          { title: 'Glacial Core', dmg: 38, rof: 1.9, range: 180, pen: 0.85, splash: 80, slow: 0.65, slowDur: 3.8, amp: 1.32, stunChance: 0.22, upgradeCost: 195, desc: 'Deep freeze lockdown' }
+          { title: 'Cryo Emitter', dmg: 11, rof: 1.25, range: 140, pen: 0.5, splash: 45, slow: 0.38, slowDur: 2.3, amp: 1.15, desc: 'Slows 38% & chills' },
+          { title: 'Sub-Zero Array', dmg: 19, rof: 1.45, range: 156, pen: 0.65, splash: 58, slow: 0.48, slowDur: 2.8, amp: 1.22, upgradeCost: 145, desc: 'Wide chill +22% dmg taken' },
+          { title: 'Glacial Core', dmg: 30, rof: 1.65, range: 174, pen: 0.85, splash: 72, slow: 0.58, slowDur: 3.3, amp: 1.28, stunChance: 0.16, upgradeCost: 235, desc: 'Deep freeze lockdown' }
         ]
       },
       mortar: {
@@ -469,80 +477,80 @@
         name: 'Howitzer Mortar',
         short: 'Mortar',
         role: 'Heavy AoE',
-        cost: 150,
+        cost: 165,
         color: '#a3e635',
         lightColor: 'rgba(255, 210, 130, 0.22)',
-        lightArc: 0.5,
+        lightArc: 0.48,
         lightRangeMul: 0.85,
         tiers: [
-          { title: 'Howitzer Mortar', dmg: 68, rof: 0.48, range: 265, minRange: 65, pen: 0.6, splash: 74, burn: 0, salvo: 1, desc: 'High-explosive shell' },
-          { title: 'Thermobaric Tube', dmg: 115, rof: 0.56, range: 295, minRange: 65, pen: 0.75, splash: 92, burn: 16, salvo: 1, upgradeCost: 160, desc: 'Napalm burn zone' },
-          { title: 'Hellfire Battery', dmg: 165, rof: 0.66, range: 330, minRange: 60, pen: 0.9, splash: 108, burn: 24, salvo: 2, upgradeCost: 240, desc: 'Dual salvo + stun' }
+          { title: 'Howitzer Mortar', dmg: 58, rof: 0.42, range: 255, minRange: 65, pen: 0.50, splash: 68, burn: 0, salvo: 1, desc: 'High-explosive shell' },
+          { title: 'Thermobaric Tube', dmg: 96, rof: 0.48, range: 285, minRange: 65, pen: 0.65, splash: 84, burn: 14, salvo: 1, upgradeCost: 195, desc: 'Napalm burn zone' },
+          { title: 'Hellfire Battery', dmg: 135, rof: 0.56, range: 315, minRange: 60, pen: 0.80, splash: 96, burn: 20, salvo: 2, upgradeCost: 295, desc: 'Dual salvo + stun' }
         ]
       }
     };
 
     const ZOMBIE_DEFS = {
       walker: {
-        name: 'Walker', hp: 58, speed: 40, armor: 0, reward: 12, radius: 11, dmg: 1,
+        name: 'Walker', hp: 72, speed: 45, armor: 0, reward: 8, radius: 11, dmg: 1,
         body: '#4d6352', head: '#6a846b', eye: '#84ff4f', eyeGlow: 'rgba(132,255,79,0.85)'
       },
       runner: {
-        name: 'Runner', hp: 36, speed: 78, armor: 0, reward: 14, radius: 9.5, dmg: 1,
+        name: 'Runner', hp: 48, speed: 92, armor: 0, reward: 9, radius: 9.5, dmg: 1,
         body: '#6e5246', head: '#96705d', eye: '#fbbf24', eyeGlow: 'rgba(251,191,36,0.9)'
       },
       brute: {
-        name: 'Armored Brute', hp: 235, speed: 27, armor: 0.45, reward: 28, radius: 15.5, dmg: 2,
+        name: 'Armored Brute', hp: 340, speed: 30, armor: 0.55, reward: 18, radius: 15.5, dmg: 2,
         body: '#3b4454', head: '#566173', eye: '#f97316', eyeGlow: 'rgba(249,115,22,0.95)', armored: true
       },
       bloater: {
-        name: 'Bloater', hp: 125, speed: 34, armor: 0.05, reward: 22, radius: 14, dmg: 2,
+        name: 'Bloater', hp: 180, speed: 38, armor: 0.1, reward: 14, radius: 14, dmg: 2,
         body: '#4a6b35', head: '#7ca83e', eye: '#bef264', eyeGlow: 'rgba(190,242,100,0.95)', exploder: true
       },
       stalker: {
-        name: 'Night Stalker', hp: 82, speed: 60, armor: 0.1, reward: 22, radius: 10.5, dmg: 1,
+        name: 'Night Stalker', hp: 115, speed: 68, armor: 0.15, reward: 15, radius: 10.5, dmg: 2,
         body: '#2a2638', head: '#423c54', eye: '#e879f9', eyeGlow: 'rgba(232,121,249,0.85)', stealth: true
       },
       spitter: {
-        name: 'Acid Spitter', hp: 96, speed: 42, armor: 0.05, reward: 24, radius: 11.5, dmg: 1,
+        name: 'Acid Spitter', hp: 135, speed: 45, armor: 0.1, reward: 16, radius: 11.5, dmg: 2,
         body: '#265359', head: '#3d7d82', eye: '#22d3ee', eyeGlow: 'rgba(34,211,238,0.95)', spitter: true
       },
       boss: {
-        name: 'Siege Behemoth', hp: 1650, speed: 22, armor: 0.4, reward: 140, radius: 22, dmg: 6,
+        name: 'Siege Behemoth', hp: 2250, speed: 25, armor: 0.48, reward: 95, radius: 22, dmg: 8,
         body: '#3d1c22', head: '#5c2630', eye: '#ff2442', eyeGlow: 'rgba(255,36,66,1)', boss: true, armored: true
       }
     };
 
     const ABILITY_DEFS = [
-      { id: 'flare', key: 'Q', name: 'Flare', cd: 16, targeted: true, color: '#fb7185', desc: 'Lights fog 12s, reveals Stalkers, +25% dmg' },
-      { id: 'cryo', key: 'W', name: 'Cryo Bomb', cd: 28, targeted: true, color: '#38bdf8', desc: 'Freezes horde solid 3.5s + frost slick' },
-      { id: 'overdrive', key: 'E', name: 'Overdrive', cd: 34, targeted: false, color: '#f59e0b', desc: 'All turrets +75% fire rate for 8s' },
-      { id: 'airstrike', key: 'R', name: 'Airstrike', cd: 44, targeted: true, color: '#f97316', desc: '5-bomb gunship carpet barrage' }
+      { id: 'flare', key: 'Q', name: 'Flare', cd: 20, targeted: true, color: '#fb7185', desc: 'Lights fog 11s, reveals Stalkers, +20% dmg' },
+      { id: 'cryo', key: 'W', name: 'Cryo Bomb', cd: 34, targeted: true, color: '#38bdf8', desc: 'Freezes horde solid 3.0s + frost slick' },
+      { id: 'overdrive', key: 'E', name: 'Overdrive', cd: 42, targeted: false, color: '#f59e0b', desc: 'All turrets +65% fire rate for 7s' },
+      { id: 'airstrike', key: 'R', name: 'Airstrike', cd: 55, targeted: true, color: '#f97316', desc: '5-bomb gunship carpet barrage' }
     ];
 
     const WEATHERS = {
-      clear: { name: 'Clear Night', dark: 0.60, tint: '4, 9, 18', rain: 0, fog: 0.06, cls: 'weather-clear' },
-      rain:  { name: 'Heavy Rain',  dark: 0.69, tint: '5, 11, 22', rain: 145, fog: 0.14, cls: 'weather-rain' },
-      fog:   { name: 'Dense Fog',   dark: 0.78, tint: '9, 16, 24', rain: 35, fog: 0.34, cls: 'weather-fog' },
-      blood: { name: 'Blood Moon',  dark: 0.71, tint: '24, 5, 10', rain: 60, fog: 0.18, cls: 'weather-blood' }
+      clear: { name: 'Clear Night', dark: 0.62, tint: '4, 9, 18', rain: 0, fog: 0.06, cls: 'weather-clear' },
+      rain:  { name: 'Heavy Rain',  dark: 0.71, tint: '5, 11, 22', rain: 145, fog: 0.15, cls: 'weather-rain' },
+      fog:   { name: 'Dense Fog',   dark: 0.81, tint: '9, 16, 24', rain: 35, fog: 0.36, cls: 'weather-fog' },
+      blood: { name: 'Blood Moon',  dark: 0.73, tint: '24, 5, 10', rain: 60, fog: 0.20, cls: 'weather-blood' }
     };
 
     const WAVES = [
-      { weather: 'clear', groups: [{ t: 'walker', n: 10, gap: 0.95 }] },
-      { weather: 'clear', groups: [{ t: 'walker', n: 8, gap: 0.85 }, { t: 'runner', n: 6, gap: 0.65, delay: 2 }] },
-      { weather: 'rain',  groups: [{ t: 'walker', n: 10, gap: 0.75 }, { t: 'brute', n: 3, gap: 2.2, delay: 1.5 }] },
-      { weather: 'rain',  groups: [{ t: 'runner', n: 10, gap: 0.55 }, { t: 'bloater', n: 5, gap: 1.5, delay: 1 }] },
-      { weather: 'blood', groups: [{ t: 'walker', n: 8, gap: 0.7 }, { t: 'boss', n: 1, gap: 1, delay: 2 }, { t: 'runner', n: 8, gap: 0.6, delay: 3 }] },
-      { weather: 'fog',   groups: [{ t: 'stalker', n: 10, gap: 0.85 }, { t: 'walker', n: 12, gap: 0.65, delay: 1 }] },
-      { weather: 'rain',  groups: [{ t: 'brute', n: 5, gap: 1.8 }, { t: 'spitter', n: 6, gap: 1.2, delay: 1.5 }, { t: 'runner', n: 10, gap: 0.5, delay: 2 }] },
-      { weather: 'fog',   groups: [{ t: 'bloater', n: 8, gap: 1.1 }, { t: 'stalker', n: 10, gap: 0.7, delay: 1 }, { t: 'brute', n: 4, gap: 1.9, delay: 2 }] },
-      { weather: 'rain',  groups: [{ t: 'runner', n: 18, gap: 0.38 }, { t: 'spitter', n: 8, gap: 1.0, delay: 1.5 }, { t: 'brute', n: 6, gap: 1.6, delay: 2 }] },
-      { weather: 'blood', groups: [{ t: 'brute', n: 5, gap: 1.5 }, { t: 'boss', n: 1, gap: 1, delay: 1.5 }, { t: 'bloater', n: 7, gap: 1.0, delay: 2 }, { t: 'stalker', n: 10, gap: 0.6, delay: 2 }] },
-      { weather: 'fog',   groups: [{ t: 'stalker', n: 16, gap: 0.55 }, { t: 'spitter', n: 9, gap: 0.9, delay: 1 }, { t: 'brute', n: 7, gap: 1.4, delay: 2 }] },
-      { weather: 'rain',  groups: [{ t: 'bloater', n: 12, gap: 0.85 }, { t: 'runner', n: 22, gap: 0.32, delay: 1 }, { t: 'brute', n: 8, gap: 1.3, delay: 1.5 }] },
-      { weather: 'fog',   groups: [{ t: 'brute', n: 10, gap: 1.2 }, { t: 'stalker', n: 16, gap: 0.5, delay: 1 }, { t: 'spitter', n: 10, gap: 0.8, delay: 1 }] },
-      { weather: 'rain',  groups: [{ t: 'runner', n: 26, gap: 0.28 }, { t: 'bloater', n: 12, gap: 0.75, delay: 1 }, { t: 'brute', n: 10, gap: 1.1, delay: 1.5 }, { t: 'spitter', n: 10, gap: 0.75, delay: 1 }] },
-      { weather: 'blood', groups: [{ t: 'brute', n: 8, gap: 1.1 }, { t: 'boss', n: 2, gap: 6.5, delay: 1.5 }, { t: 'stalker', n: 14, gap: 0.5, delay: 2 }, { t: 'bloater', n: 10, gap: 0.8, delay: 2 }, { t: 'spitter', n: 10, gap: 0.75, delay: 2 }] }
+      { weather: 'clear', groups: [{ t: 'walker', n: 14, gap: 0.72 }] },
+      { weather: 'clear', groups: [{ t: 'walker', n: 12, gap: 0.62 }, { t: 'runner', n: 9, gap: 0.45, delay: 1.2 }] },
+      { weather: 'rain',  groups: [{ t: 'walker', n: 12, gap: 0.55 }, { t: 'brute', n: 4, gap: 1.65, delay: 1.0 }, { t: 'runner', n: 8, gap: 0.42, delay: 0.8 }] },
+      { weather: 'fog',   groups: [{ t: 'runner', n: 12, gap: 0.42 }, { t: 'bloater', n: 7, gap: 1.05, delay: 0.8 }, { t: 'stalker', n: 6, gap: 0.65, delay: 1.0 }] },
+      { weather: 'blood', groups: [{ t: 'brute', n: 3, gap: 1.4 }, { t: 'boss', n: 1, gap: 1, delay: 1.2 }, { t: 'runner', n: 14, gap: 0.36, delay: 1.5 }, { t: 'bloater', n: 4, gap: 1.1, delay: 1.5 }] },
+      { weather: 'fog',   groups: [{ t: 'stalker', n: 15, gap: 0.52 }, { t: 'spitter', n: 6, gap: 0.95, delay: 0.8 }, { t: 'walker', n: 14, gap: 0.42, delay: 0.6 }] },
+      { weather: 'rain',  groups: [{ t: 'brute', n: 7, gap: 1.35 }, { t: 'spitter', n: 8, gap: 0.85, delay: 0.8 }, { t: 'runner', n: 16, gap: 0.34, delay: 1.0 }] },
+      { weather: 'fog',   groups: [{ t: 'bloater', n: 11, gap: 0.82 }, { t: 'stalker', n: 15, gap: 0.48, delay: 0.8 }, { t: 'brute', n: 6, gap: 1.3, delay: 1.0 }] },
+      { weather: 'rain',  groups: [{ t: 'runner', n: 26, gap: 0.26 }, { t: 'spitter', n: 10, gap: 0.72, delay: 1.0 }, { t: 'brute', n: 8, gap: 1.15, delay: 1.2 }] },
+      { weather: 'blood', groups: [{ t: 'brute', n: 7, gap: 1.15 }, { t: 'boss', n: 1, gap: 1, delay: 1.0 }, { t: 'bloater', n: 10, gap: 0.75, delay: 1.2 }, { t: 'stalker', n: 16, gap: 0.42, delay: 1.0 }, { t: 'spitter', n: 8, gap: 0.7, delay: 1.0 }] },
+      { weather: 'fog',   groups: [{ t: 'stalker', n: 22, gap: 0.38 }, { t: 'spitter', n: 12, gap: 0.65, delay: 0.8 }, { t: 'brute', n: 10, gap: 1.05, delay: 1.0 }] },
+      { weather: 'rain',  groups: [{ t: 'bloater', n: 16, gap: 0.62 }, { t: 'runner', n: 32, gap: 0.22, delay: 0.8 }, { t: 'brute', n: 11, gap: 0.95, delay: 1.0 }] },
+      { weather: 'fog',   groups: [{ t: 'brute', n: 13, gap: 0.95 }, { t: 'stalker', n: 22, gap: 0.36, delay: 0.8 }, { t: 'spitter', n: 13, gap: 0.62, delay: 0.8 }, { t: 'bloater', n: 10, gap: 0.7, delay: 0.8 }] },
+      { weather: 'rain',  groups: [{ t: 'runner', n: 36, gap: 0.20 }, { t: 'bloater', n: 16, gap: 0.58, delay: 0.8 }, { t: 'brute', n: 13, gap: 0.9, delay: 1.0 }, { t: 'spitter', n: 14, gap: 0.58, delay: 0.8 }] },
+      { weather: 'blood', groups: [{ t: 'brute', n: 11, gap: 0.85 }, { t: 'boss', n: 2, gap: 5.5, delay: 1.0 }, { t: 'stalker', n: 20, gap: 0.35, delay: 1.2 }, { t: 'bloater', n: 14, gap: 0.6, delay: 1.2 }, { t: 'spitter', n: 14, gap: 0.58, delay: 1.0 }] }
     ];
 
     // =========================================================================
@@ -648,7 +656,7 @@
     // =========================================================================
     const state = {
       mapIdx: 0,
-      hardcore: false,
+      difficulty: 'normal',
       running: false,
       paused: false,
       gameOver: false,
@@ -658,9 +666,9 @@
       autoWave: false,
       time: 0,
 
-      money: 245,
-      hp: 20,
-      maxHp: 20,
+      money: 185,
+      hp: 18,
+      maxHp: 18,
       wave: 0,
       kills: 0,
       totalEarned: 0,
@@ -1039,7 +1047,7 @@
       if (state.gameOver || !state.running || state.waveActive) return;
 
       if (state.wave > 0 && state.betweenTimer > 1) {
-        const bonus = Math.min(25, Math.ceil(state.betweenTimer * 2.5));
+        const bonus = Math.min(15, Math.ceil(state.betweenTimer * 1.5));
         addMoney(bonus);
         spawnFloatText(W * 0.5, 54, `+$${bonus} Early Call Bonus`, '#fbbf24');
       }
@@ -1049,15 +1057,17 @@
       state.betweenTimer = 0;
 
       const cfg = getWaveConfig(state.wave);
+      const diff = DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
       state.weather = cfg.weather;
-      const hpScale = (1 + (state.wave - 1) * 0.14 + Math.max(0, state.wave - 10) * 0.12) * (state.hardcore ? 1.18 : 1.0);
+      const hpScale = Math.pow(1.155, state.wave - 1) * diff.hpMul;
+      const spdScale = (1 + Math.min(0.32, (state.wave - 1) * 0.018)) * diff.spdMul;
 
       state.spawnQueue = [];
       let cursor = 0.25;
       for (const grp of cfg.groups) {
         if (grp.delay) cursor += grp.delay;
         for (let i = 0; i < grp.n; i++) {
-          state.spawnQueue.push({ time: cursor, type: grp.t, hpScale });
+          state.spawnQueue.push({ time: cursor, type: grp.t, hpScale, spdScale });
           cursor += grp.gap;
         }
       }
@@ -1070,7 +1080,7 @@
       updateHud();
     }
 
-    function spawnZombie(type, hpScale, distOffset = 0) {
+    function spawnZombie(type, hpScale, distOffset = 0, spdScale = 1) {
       const d = ZOMBIE_DEFS[type];
       const maxHp = Math.round(d.hp * hpScale);
       const pos = pointOnPath(distOffset);
@@ -1084,7 +1094,7 @@
         laneOff: (Math.random() - 0.5) * 14,
         hp: maxHp,
         maxHp,
-        speed: d.speed * (0.94 + Math.random() * 0.12),
+        speed: d.speed * spdScale * (0.94 + Math.random() * 0.12),
         armor: d.armor,
         reward: d.reward,
         radius: d.radius,
@@ -1095,12 +1105,12 @@
         ampFactor: 1,
         burnDps: 0,
         burnTimer: 0,
-        spitCd: 3.2 + Math.random() * 2,
+        spitCd: 2.6 + Math.random() * 1.6,
         wobble: Math.random() * Math.PI * 2,
         hitFlash: 0,
         lit: false,
         flared: false,
-        bossSpawnedAdds: false
+        bossStage: 0
       });
     }
 
@@ -1169,7 +1179,7 @@
     function sellSelectedTower() {
       const tw = state.selectedTower;
       if (!tw) return;
-      const refund = Math.round(tw.invested * 0.75);
+      const refund = Math.round(tw.invested * 0.70);
       addMoney(refund);
       state.grid[tw.row][tw.col] = 'empty';
       state.towers = state.towers.filter(t => t !== tw);
@@ -1192,7 +1202,7 @@
         if (z.hp <= 0) continue;
         const d = Math.hypot(z.x - tw.x, z.y - tw.y);
         if (d > tier.range || d < minR) continue;
-        if (ZOMBIE_DEFS[z.type].stealth && !z.lit && d > 110) continue;
+        if (ZOMBIE_DEFS[z.type].stealth && !z.lit && d > 78) continue;
 
         let score = 0;
         if (tw.targetMode === 'first') score = z.dist;
@@ -1213,8 +1223,8 @@
       const effArmor = Math.max(0, z.armor * (1 - pen));
       let dmg = rawDmg * (1 - effArmor);
       dmg *= z.ampFactor;
-      if (z.flared) dmg *= 1.25;
-      if (isCrit) dmg *= 1.35;
+      if (z.flared) dmg *= 1.20;
+      if (isCrit) dmg *= 1.30;
       dmg = Math.max(1, dmg);
 
       z.hp -= dmg;
@@ -1225,11 +1235,30 @@
         spawnFloatText(z.x + (Math.random() - 0.5) * 14, z.y - z.radius - 4, `${Math.round(dmg)}${isCrit ? '!' : ''}`, isCrit ? '#fb7185' : '#fde68a');
       }
 
-      if (z.type === 'boss' && !z.bossSpawnedAdds && z.hp > 0 && z.hp <= z.maxHp * 0.5) {
-        z.bossSpawnedAdds = true;
-        showToast('⚠ BEHEMOTH ENRAGED — RUNNERS RELEASED!');
-        for (let i = 0; i < 5; i++) {
-          spawnZombie('runner', 1 + state.wave * 0.12, Math.max(0, z.dist - 12 - i * 16));
+      if (z.type === 'boss' && z.hp > 0) {
+        const diff = DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
+        const addHp = Math.pow(1.14, state.wave - 1) * diff.hpMul;
+        const addSpd = (1 + Math.min(0.28, (state.wave - 1) * 0.015)) * diff.spdMul;
+        if (z.bossStage < 1 && z.hp <= z.maxHp * 0.66) {
+          z.bossStage = 1;
+          showToast('⚠ BEHEMOTH ENRAGED — RUNNERS RELEASED!');
+          for (let i = 0; i < 5; i++) {
+            spawnZombie('runner', addHp, Math.max(0, z.dist - 10 - i * 14), addSpd);
+          }
+        } else if (z.bossStage < 2 && z.hp <= z.maxHp * 0.33) {
+          z.bossStage = 2;
+          state.shake = Math.max(state.shake, 9);
+          spawnShockwave(z.x, z.y, 120, '#fb7185');
+          showToast('⚠ BEHEMOTH SHOCKWAVE ROAR — TURRETS JOLTED!');
+          for (const tw of state.towers) {
+            if (Math.hypot(tw.x - z.x, tw.y - z.y) <= 120) {
+              tw.stunTimer = Math.max(tw.stunTimer, 1.2);
+              spawnFloatText(tw.x, tw.y - 18, 'STAGGERED!', '#fb7185');
+            }
+          }
+          for (let i = 0; i < 6; i++) {
+            spawnZombie('runner', addHp, Math.max(0, z.dist - 8 - i * 12), addSpd * 1.06);
+          }
         }
       }
 
@@ -1260,15 +1289,15 @@
       if (d.exploder) {
         sfx.bloater();
         state.shake = Math.max(state.shake, 6);
-        spawnShockwave(z.x, z.y, 78, '#a3e635');
+        spawnShockwave(z.x, z.y, 92, '#a3e635');
         for (const other of state.zombies) {
           if (other !== z && other.hp > 0 && Math.hypot(other.x - z.x, other.y - z.y) <= 74) {
-            damageZombie(other, 42, 0.5, tower, false);
+            damageZombie(other, 38, 0.45, tower, false);
           }
         }
         for (const tw of state.towers) {
-          if (Math.hypot(tw.x - z.x, tw.y - z.y) <= 84) {
-            tw.stunTimer = Math.max(tw.stunTimer, 1.5);
+          if (Math.hypot(tw.x - z.x, tw.y - z.y) <= 96) {
+            tw.stunTimer = Math.max(tw.stunTimer, 2.2);
             spawnFloatText(tw.x, tw.y - 18, 'DISRUPTED!', '#a3e635');
           }
         }
@@ -1396,9 +1425,9 @@
 
       if (id === 'overdrive') {
         state.abilityCds.overdrive = ab.cd;
-        state.overdriveTimer = 8.0;
+        state.overdriveTimer = 7.0;
         sfx.overdrive();
-        showToast('⚡ TURRET OVERDRIVE ENGAGED — +75% FIRE RATE (8s)');
+        showToast('⚡ TURRET OVERDRIVE ENGAGED — +65% FIRE RATE (7s)');
         for (const tw of state.towers) spawnBurst(tw.x, tw.y, '#f59e0b', 10, 75);
         state.armedAbility = null;
         updateAbilityUI();
@@ -1418,26 +1447,26 @@
 
       if (id === 'flare') {
         sfx.flare();
-        state.flares.push({ x, y, radius: 175, life: 12.0, maxLife: 12.0 });
+        state.flares.push({ x, y, radius: 170, life: 11.0, maxLife: 11.0 });
         spawnBurst(x, y, '#fda4af', 18, 95);
-        spawnShockwave(x, y, 175, '#fb7185');
-        showToast('ILLUMINATION FLARE DEPLOYED — TARGETS EXPOSED (+25% DMG)');
+        spawnShockwave(x, y, 170, '#fb7185');
+        showToast('ILLUMINATION FLARE DEPLOYED — TARGETS EXPOSED (+20% DMG)');
       } else if (id === 'cryo') {
         sfx.cryo();
         sfx.explosion();
         state.shake = Math.max(state.shake, 7);
-        spawnShockwave(x, y, 130, '#38bdf8');
+        spawnShockwave(x, y, 125, '#38bdf8');
         spawnBurst(x, y, '#7dd3fc', 26, 130);
         for (const z of state.zombies) {
-          if (z.hp > 0 && Math.hypot(z.x - x, z.y - y) <= 130) {
-            z.freezeTimer = Math.max(z.freezeTimer, z.type === 'boss' ? 1.8 : 3.5);
-            z.slowFactor = 0.4;
-            z.slowTimer = Math.max(z.slowTimer, 6.0);
-            z.ampFactor = Math.max(z.ampFactor, 1.3);
-            damageZombie(z, 35, 0.8, null, false);
+          if (z.hp > 0 && Math.hypot(z.x - x, z.y - y) <= 125) {
+            z.freezeTimer = Math.max(z.freezeTimer, z.type === 'boss' ? 1.4 : 3.0);
+            z.slowFactor = 0.45;
+            z.slowTimer = Math.max(z.slowTimer, 5.5);
+            z.ampFactor = Math.max(z.ampFactor, 1.25);
+            damageZombie(z, 30, 0.75, null, false);
           }
         }
-        state.zones.push({ kind: 'cryo', x, y, r: 120, life: 5.5, maxLife: 5.5 });
+        state.zones.push({ kind: 'cryo', x, y, r: 115, life: 5.0, maxLife: 5.0 });
         showToast('❄ CRYO BOMB DETONATED — HORDE FROZEN');
       } else if (id === 'airstrike') {
         sfx.airstrike();
@@ -1503,7 +1532,8 @@
       if (state.kills > rec.bestKills) rec.bestKills = state.kills;
       if (victory) {
         rec.cleared = true;
-        if (state.hardcore) rec.hardcoreCleared = true;
+        if (state.difficulty === 'hardcore' || state.difficulty === 'nightmare') rec.hardcoreCleared = true;
+        if (state.difficulty === 'nightmare') rec.nightmareCleared = true;
       }
       saveCareer();
     }
@@ -1553,7 +1583,7 @@
         for (const item of state.spawnQueue) item.time -= simDt;
         while (state.spawnQueue.length > 0 && state.spawnQueue[0].time <= 0) {
           const next = state.spawnQueue.shift();
-          spawnZombie(next.type, next.hpScale, 0);
+          spawnZombie(next.type, next.hpScale, 0, next.spdScale || 1);
         }
       }
 
@@ -1595,14 +1625,14 @@
             b.detonated = true;
             sfx.explosion();
             state.shake = Math.max(state.shake, 12);
-            spawnShockwave(b.x, b.y, 115, '#fb923c');
+            spawnShockwave(b.x, b.y, 110, '#fb923c');
             spawnBurst(b.x, b.y, '#f97316', 24, 155);
             spawnBurst(b.x, b.y, '#fef08a', 12, 95);
             state.decals.push({ x: b.x, y: b.y, r: 22, color: 'rgba(10,12,16,0.58)', life: 25, maxLife: 25 });
-            state.zones.push({ kind: 'fire', x: b.x, y: b.y, r: 58, dps: 38, life: 4.0, maxLife: 4.0, tower: null });
+            state.zones.push({ kind: 'fire', x: b.x, y: b.y, r: 54, dps: 32, life: 3.6, maxLife: 3.6, tower: null });
             for (const z of state.zombies) {
-              if (z.hp > 0 && Math.hypot(z.x - b.x, z.y - b.y) <= 112) {
-                damageZombie(z, 260, 0.9, null, true);
+              if (z.hp > 0 && Math.hypot(z.x - b.x, z.y - b.y) <= 106) {
+                damageZombie(z, 210, 0.85, null, true);
               }
             }
           }
@@ -1652,21 +1682,21 @@
         if (ZOMBIE_DEFS[z.type].spitter && z.freezeTimer <= 0) {
           z.spitCd -= simDt;
           if (z.spitCd <= 0) {
-            let nearTw = null, nearD = 165;
+            let nearTw = null, nearD = 195;
             for (const tw of state.towers) {
               const d = Math.hypot(tw.x - z.x, tw.y - z.y);
               if (d < nearD) { nearD = d; nearTw = tw; }
             }
             if (nearTw) {
-              z.spitCd = 4.6;
+              z.spitCd = 3.6;
               const ang = Math.atan2(nearTw.y - z.y, nearTw.x - z.x);
               state.projectiles.push({
                 kind: 'acid', x: z.x, y: z.y,
-                vx: Math.cos(ang) * 260, vy: Math.sin(ang) * 260,
-                targetTower: nearTw, life: 0.9, color: '#22d3ee'
+                vx: Math.cos(ang) * 280, vy: Math.sin(ang) * 280,
+                targetTower: nearTw, life: 0.95, color: '#22d3ee'
               });
             } else {
-              z.spitCd = 1.0;
+              z.spitCd = 0.8;
             }
           }
         }
@@ -1686,7 +1716,7 @@
         }
       }
 
-      const overdriveMul = state.overdriveTimer > 0 ? 1.75 : 1.0;
+      const overdriveMul = state.overdriveTimer > 0 ? 1.65 : 1.0;
       for (const tw of state.towers) {
         if (tw.recoil > 0) tw.recoil = Math.max(0, tw.recoil - simDt * 7);
         if (tw.muzzleFlash > 0) tw.muzzleFlash = Math.max(0, tw.muzzleFlash - simDt);
@@ -1695,7 +1725,7 @@
 
         const def = TOWER_DEFS[tw.type];
         const tier = def.tiers[tw.tier];
-        const acidMul = tw.acidTimer > 0 ? 0.58 : 1.0;
+        const acidMul = tw.acidTimer > 0 ? 0.50 : 1.0;
         const target = findTarget(tw);
         tw.laserTarget = (tw.type === 'sniper' && target) ? target : null;
 
@@ -1761,7 +1791,7 @@
 
         if (p.kind === 'acid') {
           if (p.targetTower && Math.hypot(p.x - p.targetTower.x, p.y - p.targetTower.y) < 18) {
-            p.targetTower.acidTimer = 3.2;
+            p.targetTower.acidTimer = 4.2;
             spawnBurst(p.x, p.y, '#22d3ee', 8, 55);
             spawnFloatText(p.targetTower.x, p.targetTower.y - 16, 'CORRODED', '#22d3ee');
             state.projectiles.splice(i, 1);
@@ -1841,7 +1871,7 @@
 
       if (state.waveActive && state.spawnQueue.length === 0 && state.zombies.length === 0) {
         state.waveActive = false;
-        const clearBonus = 25 + state.wave * 7;
+        const clearBonus = 20 + state.wave * 5;
         addMoney(clearBonus);
         spawnFloatText(W * 0.5, 66, `WAVE ${state.wave} CLEARED! +$${clearBonus}`, '#34d399');
         recordRunProgress(state.wave >= 15);
@@ -2692,7 +2722,7 @@
         upCost.classList.add('hidden');
       }
 
-      document.getElementById('btnSell').textContent = `Sell +$${Math.round(tw.invested * 0.75)}`;
+      document.getElementById('btnSell').textContent = `Sell +$${Math.round(tw.invested * 0.70)}`;
     }
 
     function updateWaveButton() {
@@ -2713,9 +2743,10 @@
         btn.disabled = !state.running || state.gameOver;
         txt.textContent = state.wave === 0 ? 'DEPLOY WAVE 1' : `CALL WAVE ${nextWaveNum}`;
         if (state.wave > 0 && state.betweenTimer > 0) {
+          const early = Math.min(15, Math.ceil(state.betweenTimer * 1.5));
           sub.textContent = state.autoWave
-            ? `Auto ${Math.ceil(state.betweenTimer)}s • +$${Math.min(25, Math.ceil(state.betweenTimer * 2.5))}`
-            : `Early +$${Math.min(25, Math.ceil(state.betweenTimer * 2.5))} [Space]`;
+            ? `Auto ${Math.ceil(state.betweenTimer)}s • +$${early}`
+            : `Early +$${early} [Space]`;
         } else {
           sub.textContent = '[Space]';
         }
@@ -2789,13 +2820,14 @@
       career.gamesPlayed++;
       saveCareer();
 
+      const diff = DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
       state.running = true;
       state.paused = false;
       state.gameOver = false;
       state.victoryShown = false;
       state.endless = false;
-      state.money = state.hardcore ? 195 : 245;
-      state.maxHp = state.hardcore ? 12 : 20;
+      state.money = diff.money;
+      state.maxHp = diff.hp;
       state.hp = state.maxHp;
       state.wave = 0;
       state.kills = 0;
@@ -2832,7 +2864,7 @@
       updateHud();
       updateAbilityUI();
       updateInspector();
-      showToast('Place turrets along the road, then press DEPLOY WAVE 1');
+      showToast(`${diff.name.toUpperCase()} MODE — Place turrets, then press DEPLOY WAVE 1`);
     }
 
     // =========================================================================
@@ -2973,15 +3005,20 @@
     });
 
     let pendingMapIdx = 0;
-    let pendingHardcore = false;
+    let pendingDifficulty = 'normal';
+
+    function syncDiffButtons() {
+      document.getElementById('diffNormal').classList.toggle('selected', pendingDifficulty === 'normal');
+      document.getElementById('diffHard').classList.toggle('selected', pendingDifficulty === 'hardcore');
+      document.getElementById('diffNightmare').classList.toggle('selected', pendingDifficulty === 'nightmare');
+    }
 
     document.getElementById('btnMenu').addEventListener('click', () => {
       pendingMapIdx = state.mapIdx;
-      pendingHardcore = state.hardcore;
+      pendingDifficulty = state.difficulty;
       document.getElementById('pickMap0').classList.toggle('selected', pendingMapIdx === 0);
       document.getElementById('pickMap1').classList.toggle('selected', pendingMapIdx === 1);
-      document.getElementById('diffNormal').classList.toggle('selected', !pendingHardcore);
-      document.getElementById('diffHard').classList.toggle('selected', pendingHardcore);
+      syncDiffButtons();
       const canResume = state.running && !state.gameOver;
       document.getElementById('btnResumeMenu').classList.toggle('hidden', !canResume);
       if (canResume) {
@@ -3032,20 +3069,22 @@
       if (!state.running) { state.mapIdx = 1; buildMapData(1); }
     });
     document.getElementById('diffNormal').addEventListener('click', () => {
-      pendingHardcore = false;
-      document.getElementById('diffNormal').classList.add('selected');
-      document.getElementById('diffHard').classList.remove('selected');
+      pendingDifficulty = 'normal';
+      syncDiffButtons();
     });
     document.getElementById('diffHard').addEventListener('click', () => {
-      pendingHardcore = true;
-      document.getElementById('diffHard').classList.add('selected');
-      document.getElementById('diffNormal').classList.remove('selected');
+      pendingDifficulty = 'hardcore';
+      syncDiffButtons();
+    });
+    document.getElementById('diffNightmare').addEventListener('click', () => {
+      pendingDifficulty = 'nightmare';
+      syncDiffButtons();
     });
 
     document.getElementById('btnStartGame').addEventListener('click', () => {
       sfx.init();
       state.mapIdx = pendingMapIdx;
-      state.hardcore = pendingHardcore;
+      state.difficulty = pendingDifficulty;
       resetGame();
     });
     document.getElementById('btnPlayAgain').addEventListener('click', resetGame);
