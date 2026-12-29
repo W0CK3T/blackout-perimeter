@@ -3,347 +3,336 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Blackout Perimeter — Tactical Zombie Tower Defense</title>
-  <meta name="description" content="Defend the fortified night outpost against waves of undead using searchlight turrets, tactical upgrades, flares, cryo bombs, and airstrikes." />
+  <title>Blackout Perimeter — Mobile Zombie Tower Defense</title>
+  <meta name="description" content="Mobile-first tactical night-outpost zombie tower defense game with searchlight turrets, upgrades, flares, cryo bombs, and airstrikes." />
   <meta name="theme-color" content="#070b10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=1.3.0" />
+  <link rel="stylesheet" href="./styles.css?v=1.4.0" />
 </head>
 <body>
+  <div class="app-shell">
 
-  <!-- LIVE UPDATE BANNER -->
-  <div id="updateBanner" class="container update-banner hidden" role="status">
-    <span id="updateText">New version available! Refresh safely to update.</span>
-    <button id="btnRefreshApp" type="button">Refresh</button>
-  </div>
+    <!-- LIVE UPDATE BANNER -->
+    <div id="updateBanner" class="update-banner hidden" role="status">
+      <span id="updateText">New version available! Refresh safely to update.</span>
+      <button id="btnRefreshApp" type="button">Refresh</button>
+    </div>
 
-  <!-- TOP TACTICAL HUD -->
-  <header class="container tactical-panel hud-header">
-    <div class="brand-wrap">
-      <div class="brand-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9" opacity="0.5"/>
-          <path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>
-          <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
-        </svg>
+    <!-- COMPACT SINGLE-ROW MOBILE TOP HUD -->
+    <header class="tactical-panel hud-header">
+      <div class="metrics-row">
+        <div class="metric-pill" title="Salvage Credits">
+          <span style="color:#f59e0b;font-weight:900;">$</span>
+          <span id="hudMoney" class="mono-num metric-money">185</span>
+        </div>
+        <div class="metric-pill" title="Bunker Integrity">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#fb7185" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+          <span id="hudHp" class="mono-num metric-hp">18/18</span>
+        </div>
+        <div class="metric-pill" title="Current Wave">
+          <span class="metric-label">W</span>
+          <span id="hudWave" class="mono-num metric-wave">0/15</span>
+        </div>
       </div>
-      <div>
-        <h1 class="brand-title">BLACKOUT PERIMETER</h1>
-        <div class="brand-sub">
+
+      <div class="controls-row">
+        <button id="btnSpeed" class="tactical-btn ctrl-btn mono-num" type="button" title="Game Speed (F)">1x</button>
+        <button id="btnPause" class="tactical-btn ctrl-btn" type="button" title="Pause (P)">❚❚</button>
+        <button id="btnGear" class="tactical-btn ctrl-btn" type="button" title="Menu &amp; Settings" aria-expanded="false" aria-controls="menuPopover">☰</button>
+      </div>
+
+      <!-- COMPACT SETTINGS DRAWER -->
+      <div id="menuPopover" class="tactical-panel menu-popover hidden" role="menu">
+        <div class="menu-pop-meta">
           <span id="hudMapName">Checkpoint Nine</span>
-          <span>•</span>
-          <span id="hudWeather" class="weather-clear">Clear Night</span>
+          <span id="hudKills" class="mono-num" style="color:#6ee7b7;">0 kills</span>
+        </div>
+        <div class="menu-pop-grid">
+          <button id="btnAutoWave" class="tactical-btn menu-pop-btn" type="button">Auto: Off</button>
+          <button id="btnSound" class="tactical-btn menu-pop-btn" type="button">SFX: On</button>
+          <button id="btnMenu" class="tactical-btn menu-pop-btn" type="button">Maps</button>
+          <button id="btnPopTitle" class="tactical-btn menu-pop-btn" type="button">Title</button>
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- CORE METRICS -->
-    <div class="metrics-row">
-      <div class="metric-pill" title="Salvage Credits">
-        <span style="color:#f59e0b;font-weight:800;">$</span>
-        <span id="hudMoney" class="mono-num metric-money">245</span>
-      </div>
-      <div class="metric-pill" title="Command Bunker Integrity">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="#fb7185" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
-        <span id="hudHp" class="mono-num metric-hp">20/20</span>
-      </div>
-      <div class="metric-pill" title="Current Wave">
-        <span class="metric-label">Wave</span>
-        <span id="hudWave" class="mono-num metric-wave">0/15</span>
-      </div>
-      <div class="metric-pill hide-mobile" title="Hostiles Eliminated">
-        <span class="metric-label">Kills</span>
-        <span id="hudKills" class="mono-num metric-kills">0</span>
-      </div>
-    </div>
+    <!-- MAIN PORTRAIT BATTLEFIELD STAGE -->
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="480" height="720"></canvas>
 
-    <!-- SYSTEM CONTROLS -->
-    <div class="controls-row">
-      <button id="btnSpeed" class="tactical-btn ctrl-btn mono-num" type="button" title="Toggle Game Speed (F)">1x</button>
-      <button id="btnAutoWave" class="tactical-btn ctrl-btn" type="button" title="Auto-start waves">Auto: Off</button>
-      <button id="btnSound" class="tactical-btn ctrl-btn" type="button" title="Toggle Tactical Audio">SFX On</button>
-      <button id="btnPause" class="tactical-btn ctrl-btn" type="button" title="Pause / Resume (P)">Pause</button>
-      <button id="btnMenu" class="tactical-btn ctrl-btn" type="button" title="Mission Setup / Maps">Maps</button>
-    </div>
-  </header>
+      <!-- LIVE WEATHER CHIP -->
+      <div id="hudWeather" class="weather-chip weather-clear">Clear Night</div>
 
-  <!-- MAIN BATTLEFIELD STAGE -->
-  <main class="container stage-wrap">
-    <canvas id="gameCanvas" width="960" height="576"></canvas>
-
-    <!-- BOSS HEALTH BAR OVERLAY -->
-    <div id="bossBarWrap" class="boss-bar-wrap hidden">
-      <div class="boss-bar-card">
-        <div class="boss-bar-top">
-          <span id="bossName" class="boss-name">SIEGE BEHEMOTH</span>
-          <span id="bossHpText" class="mono-num boss-hp-text">2400 / 2400</span>
-        </div>
-        <div class="boss-track">
-          <div id="bossHpFill" class="boss-fill" style="width:100%"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ACTIVE ABILITY / PLACEMENT BANNER -->
-    <div id="modeBanner" class="mode-banner hidden">
-      <span id="modeBannerText">Click battlefield to deploy</span>
-      <button id="btnCancelMode" class="mode-cancel-btn" type="button">Cancel</button>
-    </div>
-
-    <!-- WAVE INTEL TOAST -->
-    <div id="toastMsg" class="toast-msg hidden"></div>
-
-    <!-- FLOATING TURRETS BUBBLE & EXPANDABLE POPOVER -->
-    <div id="towerBubbleWrap" class="tower-bubble-wrap hidden">
-      <div id="towerBubbleMenu" class="tower-bubble-menu hidden" role="dialog" aria-label="Build Turrets">
-        <div class="bubble-menu-head">
-          <span class="deck-label">Defense Turrets</span>
-          <span id="buildHint" class="deck-hint">Tap a turret to place off-road</span>
-          <div class="bubble-menu-actions">
-            <button id="btnBubbleClear" class="bubble-clear-btn hidden" type="button">Clear</button>
-            <button id="btnBubbleClose" class="tactical-btn" style="padding:2px 7px;font-size:11px;font-weight:700;" type="button" title="Close (Esc)">✕</button>
+      <!-- BOSS HEALTH BAR OVERLAY -->
+      <div id="bossBarWrap" class="boss-bar-wrap hidden">
+        <div class="boss-bar-card">
+          <div class="boss-bar-top">
+            <span id="bossName" class="boss-name">SIEGE BEHEMOTH</span>
+            <span id="bossHpText" class="mono-num boss-hp-text">2250 / 2250</span>
+          </div>
+          <div class="boss-track">
+            <div id="bossHpFill" class="boss-fill" style="width:100%"></div>
           </div>
         </div>
-        <div id="towerDock" class="tower-dock"></div>
       </div>
 
-      <button id="towerBubbleBtn" class="tower-bubble-btn" type="button" title="Open Turrets Menu (B)" aria-expanded="false" aria-controls="towerBubbleMenu">
-        <span id="towerBubbleIcon"></span>
-        <span id="towerBubbleLabel" class="tower-bubble-label">Turrets</span>
-        <span id="towerBubbleBadge" class="tower-bubble-badge mono-num">5</span>
-      </button>
-    </div>
-
-    <!-- TAP-TILE QUICK-BUILD BUBBLE -->
-    <div id="tileBuildBubble" class="tile-bubble hidden" role="dialog" aria-label="Quick Build Turret"></div>
-
-    <!-- PAUSED BANNER (NON-BLOCKING SO PLAYERS CAN INSPECT & BUILD WHILE PAUSED) -->
-    <div id="pauseOverlay" class="pause-banner hidden">
-      <div class="pause-inner">
-        <span class="pause-title">TACTICAL PAUSE</span>
-        <span class="pause-hint">Build &amp; upgrade freely</span>
-        <button id="btnResumeOverlay" class="primary-btn" style="padding:5px 12px;font-size:12px;" type="button">Resume</button>
+      <!-- ACTIVE ABILITY / PLACEMENT BANNER -->
+      <div id="modeBanner" class="mode-banner hidden">
+        <span id="modeBannerText">Tap battlefield to deploy</span>
+        <button id="btnCancelMode" class="mode-cancel-btn" type="button">Cancel</button>
       </div>
-    </div>
 
-    <!-- TITLE SCREEN OVERLAY -->
-    <div id="titleOverlay" class="stage-overlay scanline-subtle">
-      <div class="tactical-panel title-card">
-        <div class="title-emblem" aria-hidden="true">
-          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="9" opacity="0.45"/>
-            <circle cx="12" cy="12" r="5" stroke="#38bdf8" stroke-dasharray="3 2.5" opacity="0.7"/>
-            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke-linecap="round"/>
-            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
-          </svg>
+      <!-- WAVE INTEL TOAST -->
+      <div id="toastMsg" class="toast-msg hidden"></div>
+
+      <!-- PAUSED BANNER (NON-BLOCKING) -->
+      <div id="pauseOverlay" class="pause-banner hidden">
+        <div class="pause-inner">
+          <span class="pause-title">PAUSED</span>
+          <button id="btnResumeOverlay" class="primary-btn" style="padding:5px 12px;font-size:12px;" type="button">Resume</button>
         </div>
-
-        <div>
-          <div class="title-kicker">Quarantine Sector // Night Defense</div>
-          <h2 class="title-heading">BLACKOUT<br/>PERIMETER</h2>
-          <div class="title-divider"></div>
-          <p class="title-tagline">Sweep the darkened highway with searchlight turrets, expose shadow stalkers with flares, and hold the bunker until dawn.</p>
-        </div>
-
-        <div class="title-cta-wrap">
-          <button id="btnTitleStart" class="primary-btn title-start-btn" type="button">
-            <span>START MISSION</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
-
-          <div class="title-secondary-row">
-            <button id="btnTitleSound" class="tactical-btn ctrl-btn" type="button">SFX: On</button>
-            <button id="btnTitleGuide" class="tactical-btn ctrl-btn" type="button">Controls &amp; Intel</button>
-          </div>
-        </div>
-
-        <div id="titleGuideBox" class="title-guide hidden">
-          <div class="shortcuts-grid">
-            <div class="shortcut-item"><span class="kbd-badge">B / 1-5</span><span>Turrets Bubble</span></div>
-            <div class="shortcut-item"><span class="kbd-badge">Q W E R</span><span>Abilities</span></div>
-            <div class="shortcut-item"><span class="kbd-badge">Space</span><span>Call Wave</span></div>
-            <div class="shortcut-item"><span class="kbd-badge">F / P</span><span>Speed / Pause</span></div>
-          </div>
-          <div style="color:#94a3b8;line-height:1.45;">
-            Tap the floating <strong>Turrets</strong> bubble or any empty off-road tile to build. Click a placed turret to upgrade (Mk I–III) or change targeting priority.
-          </div>
-        </div>
-
-        <div id="titleStatsRow" class="title-stats hidden">
-          <div class="title-stat-item">
-            <div class="title-stat-label">Best Wave</div>
-            <div id="titleBestWave" class="mono-num title-stat-val">W0</div>
-          </div>
-          <div class="title-stat-item">
-            <div class="title-stat-label">Eliminations</div>
-            <div id="titleTotalKills" class="mono-num title-stat-val" style="color:#6ee7b7;">0</div>
-          </div>
-          <div class="title-stat-item">
-            <div class="title-stat-label">Sectors Won</div>
-            <div id="titleCleared" class="mono-num title-stat-val" style="color:#fcd34d;">0 / 2</div>
-          </div>
-        </div>
-
-        <div class="title-version mono-num">v1.3.0 • TACTICAL ZOMBIE TOWER DEFENSE</div>
       </div>
-    </div>
 
-    <!-- MAP SELECT SCREEN OVERLAY -->
-    <div id="startOverlay" class="stage-overlay scanline-subtle hidden">
-      <div class="tactical-panel modal-card">
-        <div class="map-select-head">
-          <div class="map-select-title-wrap">
-            <button id="btnBackToTitle" class="tactical-btn back-btn" type="button">← Title</button>
-            <div>
-              <div class="modal-eyebrow">Deployment Briefing</div>
-              <h2 class="modal-title">SELECT SECTOR</h2>
+      <!-- FLOATING TURRETS BUBBLE & EXPANDABLE POPOVER -->
+      <div id="towerBubbleWrap" class="tower-bubble-wrap hidden">
+        <div id="towerBubbleMenu" class="tower-bubble-menu hidden" role="dialog" aria-label="Build Turrets">
+          <div class="bubble-menu-head">
+            <span class="deck-label">Turrets</span>
+            <span id="buildHint" class="deck-hint">Tap a turret to place</span>
+            <div class="bubble-menu-actions">
+              <button id="btnBubbleClear" class="bubble-clear-btn hidden" type="button">Clear</button>
+              <button id="btnBubbleClose" class="tactical-btn" style="padding:3px 8px;font-size:11px;font-weight:800;" type="button" title="Close">✕</button>
             </div>
           </div>
-          <button id="btnResumeMenu" class="tactical-btn diff-btn hidden" style="padding:8px 14px;" type="button">Resume Run</button>
+          <div id="towerDock" class="tower-dock"></div>
         </div>
 
-        <div class="map-grid">
-          <button id="pickMap0" class="tactical-btn selected map-card" type="button">
-            <div class="map-preview-frame">
-              <canvas id="previewMap0" class="map-preview-canvas" width="240" height="144"></canvas>
-            </div>
-            <div class="map-card-top">
-              <span class="map-card-title">Checkpoint Nine</span>
-              <span class="map-card-tag" style="color:#f59e0b;">Highway</span>
-            </div>
-            <p class="map-card-desc">Winding quarantine highway with open central pockets for overlapping searchlight kill zones.</p>
-            <div class="map-card-record mono-num">
-              <span id="recMap0">No record yet</span>
-              <span id="winMap0"></span>
-            </div>
-          </button>
-
-          <button id="pickMap1" class="tactical-btn map-card" type="button">
-            <div class="map-preview-frame">
-              <canvas id="previewMap1" class="map-preview-canvas" width="240" height="144"></canvas>
-            </div>
-            <div class="map-card-top">
-              <span class="map-card-title">Dockyard Switchback</span>
-              <span class="map-card-tag" style="color:#38bdf8;">Chokepoint</span>
-            </div>
-            <p class="map-card-desc">Long double-hairpin waterfront corridor. Tight bends reward cryo, shotguns, and mortars.</p>
-            <div class="map-card-record mono-num">
-              <span id="recMap1">No record yet</span>
-              <span id="winMap1"></span>
-            </div>
-          </button>
-        </div>
-
-        <div class="diff-panel">
-          <div class="diff-top-row">
-            <div class="diff-group">
-              <span class="diff-label">Threat Level</span>
-              <button id="diffNormal" class="tactical-btn selected diff-btn" type="button">Outpost (18 HP)</button>
-              <button id="diffHard" class="tactical-btn diff-btn" type="button">Blackout (12 HP)</button>
-              <button id="diffNightmare" class="tactical-btn diff-btn" type="button" style="color:#fda4af;">Nightmare (8 HP)</button>
-            </div>
-            <button id="btnStartGame" class="primary-btn deploy-btn" type="button">DEPLOY TO SECTOR</button>
-          </div>
-          <div id="diffBriefText" class="diff-brief mono-num">$185 Salvage • 18 Bunker HP • Standard Horde Scaling</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ENDGAME / VICTORY OVERLAY -->
-    <div id="endOverlay" class="stage-overlay hidden">
-      <div class="tactical-panel modal-card compact">
-        <div id="endBadge" class="end-badge defeat">OUTPOST OVERRUN</div>
-        <h2 id="endTitle" class="modal-title">PERIMETER BREACHED</h2>
-        <p id="endSubtitle" class="modal-desc">The horde broke through the bunker blast doors.</p>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-box-label">Waves</div>
-            <div id="statWaves" class="mono-num stat-box-val">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-box-label">Kills</div>
-            <div id="statKills" class="mono-num stat-box-val" style="color:#6ee7b7;">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-box-label">MVP Turret</div>
-            <div id="statMvp" class="stat-box-val" style="font-size:14px;color:#fcd34d;">—</div>
-          </div>
-        </div>
-
-        <div class="end-actions">
-          <button id="btnEndless" class="endless-btn hidden" type="button">Continue Endless Mode</button>
-          <button id="btnPlayAgain" class="primary-btn" style="padding:9px 18px;font-size:13px;" type="button">Redeploy</button>
-          <button id="btnEndMaps" class="tactical-btn" style="padding:9px 15px;font-size:13px;font-weight:700;" type="button">Select Map</button>
-          <button id="btnEndTitle" class="tactical-btn" style="padding:9px 14px;font-size:13px;font-weight:700;" type="button">Title</button>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- SELECTED TOWER INSPECTOR BAR -->
-  <section id="inspectorBar" class="container tactical-panel inspector-bar hidden">
-    <div class="insp-left">
-      <div id="inspIcon" class="insp-icon"></div>
-      <div>
-        <div class="insp-title-row">
-          <span id="inspName" class="insp-name">Sentry MG</span>
-          <span id="inspTier" class="insp-tier">MK I</span>
-          <span id="inspKills" class="insp-kills mono-num">0 kills</span>
-        </div>
-        <div id="inspStats" class="insp-stats mono-num">DMG 11 • ROF 4.0/s • RNG 150 • AP 0%</div>
-      </div>
-    </div>
-
-    <div class="insp-right">
-      <div class="target-group" title="Targeting Priority">
-        <span class="target-label hide-mobile">Target:</span>
-        <button data-target="first" class="target-btn" type="button">First</button>
-        <button data-target="strong" class="target-btn" type="button">Strong</button>
-        <button data-target="close" class="target-btn" type="button">Close</button>
-        <button data-target="fast" class="target-btn" type="button">Fast</button>
-      </div>
-
-      <button id="btnUpgrade" class="upgrade-btn" type="button">
-        <span id="btnUpgradeLabel">Upgrade</span>
-        <span id="btnUpgradeCost" class="mono-num upgrade-cost">$110</span>
-      </button>
-
-      <button id="btnSell" class="sell-btn mono-num" type="button">Sell +$53</button>
-      <button id="btnCloseInsp" class="tactical-btn ctrl-btn" type="button" title="Close (Esc)">✕</button>
-    </div>
-  </section>
-
-  <!-- COMPACT BOTTOM COMMAND DECK: ABILITIES + WAVE CALL -->
-  <section class="container command-deck">
-    <div class="tactical-panel deck-panel">
-      <div class="deck-head">
-        <span class="deck-label">Commander Support</span>
-        <span id="waveIntel" class="deck-intel">Next W1: 14 Walkers</span>
-      </div>
-      <div class="deck-controls-row">
-        <div id="abilityDock" class="ability-dock"></div>
-        <button id="btnNextWave" class="primary-btn wave-btn" type="button">
-          <span id="waveBtnText">DEPLOY WAVE 1</span>
-          <span id="waveBtnSub" class="mono-num wave-btn-sub">[Space]</span>
+        <button id="towerBubbleBtn" class="tower-bubble-btn" type="button" title="Open Turrets (B)" aria-expanded="false" aria-controls="towerBubbleMenu">
+          <span id="towerBubbleIcon"></span>
+          <span id="towerBubbleLabel" class="tower-bubble-label">Turrets</span>
+          <span id="towerBubbleBadge" class="tower-bubble-badge mono-num">5</span>
         </button>
       </div>
+
+      <!-- TAP-TILE QUICK-BUILD BUBBLE -->
+      <div id="tileBuildBubble" class="tile-bubble hidden" role="dialog" aria-label="Quick Build Turret"></div>
+
+      <!-- FLOATING BOTTOM-SHEET TOWER INSPECTOR (ZERO CANVAS JUMP) -->
+      <section id="inspectorBar" class="tactical-panel inspector-sheet hidden" aria-label="Selected Turret">
+        <div class="insp-top">
+          <div class="insp-left">
+            <div id="inspIcon" class="insp-icon"></div>
+            <div>
+              <div class="insp-title-row">
+                <span id="inspName" class="insp-name">Sentry MG</span>
+                <span id="inspTier" class="insp-tier">MK I</span>
+                <span id="inspKills" class="insp-kills mono-num">0 kills</span>
+              </div>
+              <div id="inspStats" class="insp-stats mono-num">DMG 11 • ROF 4.0/s • RNG 150</div>
+            </div>
+          </div>
+          <button id="btnCloseInsp" class="tactical-btn ctrl-btn" style="min-width:34px;height:32px;" type="button" title="Close">✕</button>
+        </div>
+
+        <div class="insp-controls">
+          <div class="target-group" title="Targeting Priority">
+            <button data-target="first" class="target-btn" type="button">First</button>
+            <button data-target="strong" class="target-btn" type="button">Strong</button>
+            <button data-target="close" class="target-btn" type="button">Close</button>
+            <button data-target="fast" class="target-btn" type="button">Fast</button>
+          </div>
+          <div class="insp-action-row">
+            <button id="btnUpgrade" class="upgrade-btn" type="button">
+              <span id="btnUpgradeLabel">Upgrade</span>
+              <span id="btnUpgradeCost" class="mono-num upgrade-cost">$110</span>
+            </button>
+            <button id="btnSell" class="sell-btn mono-num" type="button">Sell +$53</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- THUMB-ZONE BOTTOM COMMAND DECK -->
+    <section class="command-deck">
+      <div class="tactical-panel deck-panel">
+        <div id="abilityDock" class="ability-dock"></div>
+        <button id="btnNextWave" class="primary-btn wave-btn" type="button">
+          <div class="wave-btn-left">
+            <span id="waveBtnText" class="wave-btn-main">DEPLOY WAVE 1</span>
+            <span id="waveIntel" class="wave-btn-intel">Next: 14 Walkers</span>
+          </div>
+          <span id="waveBtnSub" class="mono-num wave-btn-sub">GO ▶</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- FULL-VIEWPORT TITLE SCREEN OVERLAY -->
+  <div id="titleOverlay" class="stage-overlay scanline-subtle">
+    <div class="tactical-panel title-card">
+      <div class="title-emblem" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9" opacity="0.45"/>
+          <circle cx="12" cy="12" r="5" stroke="#38bdf8" stroke-dasharray="3 2.5" opacity="0.7"/>
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div>
+        <div class="title-kicker">Quarantine Sector // Night Defense</div>
+        <h1 class="title-heading">BLACKOUT<br/>PERIMETER</h1>
+        <div class="title-divider"></div>
+        <p class="title-tagline">Sweep the darkened highway with searchlight turrets, expose shadow stalkers with flares, and hold the bunker until dawn.</p>
+      </div>
+
+      <div class="title-cta-wrap">
+        <button id="btnTitleStart" class="primary-btn title-start-btn" type="button">
+          <span>START MISSION</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+
+        <div class="title-secondary-row">
+          <button id="btnTitleSound" class="tactical-btn ctrl-btn" type="button">SFX: On</button>
+          <button id="btnTitleGuide" class="tactical-btn ctrl-btn" type="button">How to Play</button>
+        </div>
+      </div>
+
+      <div id="titleGuideBox" class="title-guide hidden">
+        <div><strong>Build:</strong> Tap any empty off-road tile for quick-build, or tap the glowing <strong>Turrets</strong> bubble.</div>
+        <div><strong>Upgrade:</strong> Tap any placed turret to switch targeting priority (First / Strong / Close / Fast) or upgrade to Mk III.</div>
+        <div><strong>Support:</strong> Use <strong>Flare</strong> to reveal fog Stalkers (+20% dmg), <strong>Cryo Bomb</strong>, <strong>Overdrive</strong>, and <strong>Airstrike</strong>.</div>
+      </div>
+
+      <div id="titleStatsRow" class="title-stats hidden">
+        <div class="title-stat-item">
+          <div class="title-stat-label">Best Wave</div>
+          <div id="titleBestWave" class="mono-num title-stat-val">W0</div>
+        </div>
+        <div class="title-stat-item">
+          <div class="title-stat-label">Kills</div>
+          <div id="titleTotalKills" class="mono-num title-stat-val" style="color:#6ee7b7;">0</div>
+        </div>
+        <div class="title-stat-item">
+          <div class="title-stat-label">Cleared</div>
+          <div id="titleCleared" class="mono-num title-stat-val" style="color:#fcd34d;">0 / 2</div>
+        </div>
+      </div>
+
+      <div class="title-version mono-num">v1.4.0 • MOBILE EDITION</div>
     </div>
-  </section>
+  </div>
+
+  <!-- FULL-VIEWPORT MAP SELECT OVERLAY -->
+  <div id="startOverlay" class="stage-overlay scanline-subtle hidden">
+    <div class="tactical-panel modal-card">
+      <div class="map-select-head">
+        <div class="map-select-title-wrap">
+          <button id="btnBackToTitle" class="tactical-btn back-btn" type="button">← Title</button>
+          <div>
+            <div class="modal-eyebrow">Deployment Briefing</div>
+            <h2 class="modal-title">SELECT SECTOR</h2>
+          </div>
+        </div>
+        <button id="btnResumeMenu" class="tactical-btn back-btn hidden" type="button" style="color:#fcd34d;">Resume</button>
+      </div>
+
+      <div class="map-grid">
+        <button id="pickMap0" class="tactical-btn selected map-card" type="button">
+          <div class="map-preview-frame">
+            <canvas id="previewMap0" class="map-preview-canvas" width="140" height="210"></canvas>
+          </div>
+          <div class="map-card-top">
+            <span class="map-card-title">Checkpoint Nine</span>
+            <span class="map-card-tag" style="color:#f59e0b;">Highway Descent</span>
+          </div>
+          <p class="map-card-desc">Wide central pockets for overlapping searchlight kill zones.</p>
+          <div class="map-card-record mono-num">
+            <span id="recMap0">No record yet</span>
+            <span id="winMap0" style="color:#fcd34d;"></span>
+          </div>
+        </button>
+
+        <button id="pickMap1" class="tactical-btn map-card" type="button">
+          <div class="map-preview-frame">
+            <canvas id="previewMap1" class="map-preview-canvas" width="140" height="210"></canvas>
+          </div>
+          <div class="map-card-top">
+            <span class="map-card-title">Dockyard Pier</span>
+            <span class="map-card-tag" style="color:#38bdf8;">Switchback</span>
+          </div>
+          <p class="map-card-desc">Tight vertical switchbacks built for cryo, shotguns, and mortars.</p>
+          <div class="map-card-record mono-num">
+            <span id="recMap1">No record yet</span>
+            <span id="winMap1" style="color:#fcd34d;"></span>
+          </div>
+        </button>
+      </div>
+
+      <div class="diff-panel">
+        <span class="diff-label">Threat Level</span>
+        <div class="diff-group">
+          <button id="diffNormal" class="tactical-btn selected diff-btn" type="button">Outpost<br/>18 HP</button>
+          <button id="diffHard" class="tactical-btn diff-btn" type="button">Blackout<br/>12 HP</button>
+          <button id="diffNightmare" class="tactical-btn diff-btn" type="button" style="color:#fda4af;">Nightmare<br/>8 HP</button>
+        </div>
+        <div id="diffBriefText" class="diff-brief mono-num">$185 Salvage • Standard Horde</div>
+        <button id="btnStartGame" class="primary-btn deploy-btn" type="button">DEPLOY TO SECTOR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-VIEWPORT ENDGAME / VICTORY OVERLAY -->
+  <div id="endOverlay" class="stage-overlay hidden">
+    <div class="tactical-panel modal-card compact">
+      <div id="endBadge" class="end-badge defeat">OUTPOST OVERRUN</div>
+      <h2 id="endTitle" class="modal-title">PERIMETER BREACHED</h2>
+      <p id="endSubtitle" class="modal-desc">The horde broke through the bunker blast doors.</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-box-label">Waves</div>
+          <div id="statWaves" class="mono-num stat-box-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">Kills</div>
+          <div id="statKills" class="mono-num stat-box-val" style="color:#6ee7b7;">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">MVP</div>
+          <div id="statMvp" class="stat-box-val" style="font-size:13px;color:#fcd34d;">—</div>
+        </div>
+      </div>
+
+      <div class="end-actions">
+        <button id="btnEndless" class="endless-btn full-span hidden" type="button">Continue Endless Mode</button>
+        <button id="btnPlayAgain" class="primary-btn full-span" style="min-height:44px;font-size:14px;" type="button">Redeploy Sector</button>
+        <button id="btnEndMaps" class="tactical-btn" style="min-height:40px;font-size:13px;font-weight:700;" type="button">Select Map</button>
+        <button id="btnEndTitle" class="tactical-btn" style="min-height:40px;font-size:13px;font-weight:700;" type="button">Title</button>
+      </div>
+    </div>
+  </div>
 
   <script>
   (() => {
     'use strict';
 
     // =========================================================================
-    // VERSIONING, SAFE LOCAL SAVE MIGRATION & LIVE UPDATE CHECKER
+    // VERSIONING, SAFE LOCAL SAVE MIGRATION, HAPTICS & LIVE UPDATE CHECKER
     // =========================================================================
-    const APP_VERSION = '1.3.0';
+    const APP_VERSION = '1.4.0';
     const SAVE_KEY = 'blackout_perimeter_v1';
     const SAVE_SCHEMA = 2;
+
+    function haptic(ms = 10) {
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
+      } catch (_) {}
+    }
 
     function defaultCareer() {
       return {
@@ -399,8 +388,8 @@
       const w0 = document.getElementById('winMap0');
       const w1 = document.getElementById('winMap1');
       const badge = (m) => m.nightmareCleared ? '☠ NIGHTMARE' : (m.hardcoreCleared ? '★ BLACKOUT' : (m.cleared ? '✓ CLEARED' : ''));
-      if (r0) r0.textContent = m0.bestWave > 0 ? `Best: W${m0.bestWave} (${m0.bestKills} kills)` : 'No record yet';
-      if (r1) r1.textContent = m1.bestWave > 0 ? `Best: W${m1.bestWave} (${m1.bestKills} kills)` : 'No record yet';
+      if (r0) r0.textContent = m0.bestWave > 0 ? `Best: W${m0.bestWave} (${m0.bestKills})` : 'No record yet';
+      if (r1) r1.textContent = m1.bestWave > 0 ? `Best: W${m1.bestWave} (${m1.bestKills})` : 'No record yet';
       if (w0) w0.textContent = badge(m0);
       if (w1) w1.textContent = badge(m1);
 
@@ -425,7 +414,7 @@
         const data = await res.json();
         if (data && data.version && data.version !== APP_VERSION) {
           updateNotified = true;
-          document.getElementById('updateText').textContent = `Update v${data.version} is live — refresh when ready (career records stay safe).`;
+          document.getElementById('updateText').textContent = `Update v${data.version} live — refresh safely.`;
           document.getElementById('updateBanner').classList.remove('hidden');
         }
       } catch (_) {}
@@ -441,55 +430,54 @@
     });
 
     // =========================================================================
-    // CONSTANTS & GAME DATA
+    // PORTRAIT MOBILE GRID CONSTANTS (10 x 15 = 480 x 720, 2:3 ASPECT)
     // =========================================================================
-    const COLS = 20;
-    const ROWS = 12;
+    const COLS = 10;
+    const ROWS = 15;
     const TILE = 48;
-    const W = COLS * TILE; // 960
-    const H = ROWS * TILE; // 576
+    const W = COLS * TILE; // 480
+    const H = ROWS * TILE; // 720
 
     const MAPS = [
       {
         id: 'checkpoint',
         name: 'Checkpoint Nine',
         waypoints: [
-          [-0.8, 2], [4, 2], [4, 9], [9, 9], [9, 3], [14, 3], [14, 8], [18.3, 8]
+          [1, -0.6], [1, 2], [8, 2], [8, 6], [2, 6], [2, 10], [8, 10], [8, 13.3]
         ],
-        bunker: { col: 18, row: 8 },
+        bunker: { col: 8, row: 13 },
         lamps: [
-          { x: 4.5 * TILE, y: 1.4 * TILE },
-          { x: 3.3 * TILE, y: 9.6 * TILE },
-          { x: 9.5 * TILE, y: 2.3 * TILE },
-          { x: 14.6 * TILE, y: 8.7 * TILE }
+          { x: 1.4 * TILE, y: 2.6 * TILE },
+          { x: 8.6 * TILE, y: 5.5 * TILE },
+          { x: 1.4 * TILE, y: 9.6 * TILE },
+          { x: 7.4 * TILE, y: 10.6 * TILE }
         ],
         props: [
-          { col: 1, row: 5, type: 'truck' },
-          { col: 6, row: 5, type: 'crate' },
-          { col: 11, row: 6, type: 'barricade' },
-          { col: 16, row: 2, type: 'radar' },
-          { col: 12, row: 10, type: 'truck' }
+          { col: 4, row: 4, type: 'truck' },
+          { col: 5, row: 8, type: 'barricade' },
+          { col: 0, row: 8, type: 'crate' },
+          { col: 9, row: 3, type: 'radar' },
+          { col: 4, row: 12, type: 'crate' }
         ]
       },
       {
         id: 'dockyard',
-        name: 'Dockyard Switchback',
+        name: 'Dockyard Pier',
         waypoints: [
-          [-0.8, 1], [16, 1], [16, 4], [3, 4], [3, 7], [15, 7], [15, 10], [18.3, 10]
+          [8, -0.6], [8, 1], [1, 1], [1, 4], [8, 4], [8, 7], [1, 7], [1, 10], [7, 10], [7, 13.3]
         ],
-        bunker: { col: 18, row: 10 },
+        bunker: { col: 7, row: 13 },
         lamps: [
-          { x: 16.7 * TILE, y: 1.5 * TILE },
-          { x: 2.3 * TILE, y: 4.5 * TILE },
-          { x: 15.7 * TILE, y: 7.5 * TILE },
-          { x: 9.5 * TILE, y: 5.5 * TILE }
+          { x: 8.6 * TILE, y: 1.5 * TILE },
+          { x: 1.4 * TILE, y: 4.5 * TILE },
+          { x: 8.6 * TILE, y: 7.5 * TILE },
+          { x: 1.4 * TILE, y: 10.5 * TILE }
         ],
         props: [
-          { col: 18, row: 2, type: 'crate' },
-          { col: 1, row: 6, type: 'truck' },
-          { col: 18, row: 6, type: 'radar' },
-          { col: 1, row: 10, type: 'crate' },
-          { col: 8, row: 9, type: 'barricade' }
+          { col: 0, row: 2, type: 'crate' },
+          { col: 9, row: 5, type: 'radar' },
+          { col: 0, row: 8, type: 'truck' },
+          { col: 4, row: 12, type: 'barricade' }
         ]
       }
     ];
@@ -621,16 +609,16 @@
 
     const ABILITY_DEFS = [
       { id: 'flare', key: 'Q', name: 'Flare', cd: 20, targeted: true, color: '#fb7185', desc: 'Lights fog 11s, reveals Stalkers, +20% dmg' },
-      { id: 'cryo', key: 'W', name: 'Cryo Bomb', cd: 34, targeted: true, color: '#38bdf8', desc: 'Freezes horde solid 3.0s + frost slick' },
-      { id: 'overdrive', key: 'E', name: 'Overdrive', cd: 42, targeted: false, color: '#f59e0b', desc: 'All turrets +65% fire rate for 7s' },
-      { id: 'airstrike', key: 'R', name: 'Airstrike', cd: 55, targeted: true, color: '#f97316', desc: '5-bomb gunship carpet barrage' }
+      { id: 'cryo', key: 'W', name: 'Cryo', cd: 34, targeted: true, color: '#38bdf8', desc: 'Freezes horde solid 3.0s + frost slick' },
+      { id: 'overdrive', key: 'E', name: 'Boost', cd: 42, targeted: false, color: '#f59e0b', desc: 'All turrets +65% fire rate for 7s' },
+      { id: 'airstrike', key: 'R', name: 'Strike', cd: 55, targeted: true, color: '#f97316', desc: '5-bomb gunship carpet barrage' }
     ];
 
     const WEATHERS = {
       clear: { name: 'Clear Night', dark: 0.62, tint: '4, 9, 18', rain: 0, fog: 0.06, cls: 'weather-clear' },
-      rain:  { name: 'Heavy Rain',  dark: 0.71, tint: '5, 11, 22', rain: 145, fog: 0.15, cls: 'weather-rain' },
-      fog:   { name: 'Dense Fog',   dark: 0.81, tint: '9, 16, 24', rain: 35, fog: 0.36, cls: 'weather-fog' },
-      blood: { name: 'Blood Moon',  dark: 0.73, tint: '24, 5, 10', rain: 60, fog: 0.20, cls: 'weather-blood' }
+      rain:  { name: 'Heavy Rain',  dark: 0.71, tint: '5, 11, 22', rain: 120, fog: 0.15, cls: 'weather-rain' },
+      fog:   { name: 'Dense Fog',   dark: 0.81, tint: '9, 16, 24', rain: 30, fog: 0.36, cls: 'weather-fog' },
+      blood: { name: 'Blood Moon',  dark: 0.73, tint: '24, 5, 10', rain: 50, fog: 0.20, cls: 'weather-blood' }
     };
 
     const WAVES = [
@@ -774,7 +762,7 @@
       betweenTimer: 0,
 
       weather: 'clear',
-      weatherDark: 0.60,
+      weatherDark: 0.62,
 
       grid: [],
       pathPts: [],
@@ -810,7 +798,7 @@
     };
 
     // =========================================================================
-    // MAP & TERRAIN PRE-RENDERER
+    // MAP & PORTRAIT TERRAIN PRE-RENDERER
     // =========================================================================
     function buildMapData(mapIdx) {
       const map = MAPS[mapIdx];
@@ -835,12 +823,13 @@
         }
       }
 
+      // Mark bunker pad (horizontal apron at bottom of map)
       const b = map.bunker;
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = 0; dc <= 1; dc++) {
+      for (let dr = 0; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
           const rr = b.row + dr, cc = b.col + dc;
           if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) {
-            if (dr === 0 || cc === b.col + 1) state.grid[rr][cc] = 'bunker';
+            if (dc === 0 || dr === 1) state.grid[rr][cc] = 'bunker';
           }
         }
       }
@@ -883,16 +872,17 @@
           tCtx.fillRect(x + ((hash * 3) % 38), y + ((hash * 11) % 38), 4, 3);
 
           if (state.grid[r][c] === 'empty') {
-            tCtx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+            tCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
             tCtx.lineWidth = 1;
             tCtx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
-            tCtx.fillStyle = 'rgba(148, 163, 184, 0.12)';
+            tCtx.fillStyle = 'rgba(148, 163, 184, 0.14)';
             tCtx.fillRect(x + 3, y + 3, 2, 2);
             tCtx.fillRect(x + TILE - 5, y + TILE - 5, 2, 2);
           }
         }
       }
 
+      // Asphalt highway
       tCtx.save();
       tCtx.lineCap = 'square';
       tCtx.lineJoin = 'miter';
@@ -911,25 +901,26 @@
       tCtx.lineWidth = TILE * 0.44;
       tCtx.stroke();
 
-      tCtx.strokeStyle = 'rgba(217, 166, 48, 0.42)';
+      tCtx.strokeStyle = 'rgba(217, 166, 48, 0.44)';
       tCtx.lineWidth = 2.5;
       tCtx.setLineDash([12, 12]);
       tCtx.stroke();
       tCtx.setLineDash([]);
       tCtx.restore();
 
-      const entryY = state.pathPts[0].y;
+      // North entry chevrons pointing DOWNWARD
+      const entryX = state.pathPts[0].x;
       tCtx.save();
-      tCtx.fillStyle = 'rgba(245, 158, 11, 0.55)';
+      tCtx.fillStyle = 'rgba(245, 158, 11, 0.62)';
       for (let i = 0; i < 3; i++) {
-        const cx = 10 + i * 11;
+        const cy = 10 + i * 11;
         tCtx.beginPath();
-        tCtx.moveTo(cx, entryY - 11);
-        tCtx.lineTo(cx + 7, entryY);
-        tCtx.lineTo(cx, entryY + 11);
-        tCtx.lineTo(cx + 3, entryY + 11);
-        tCtx.lineTo(cx + 10, entryY);
-        tCtx.lineTo(cx + 3, entryY - 11);
+        tCtx.moveTo(entryX - 11, cy);
+        tCtx.lineTo(entryX, cy + 7);
+        tCtx.lineTo(entryX + 11, cy);
+        tCtx.lineTo(entryX + 11, cy + 3);
+        tCtx.lineTo(entryX, cy + 10);
+        tCtx.lineTo(entryX - 11, cy + 3);
         tCtx.closePath();
         tCtx.fill();
       }
@@ -941,7 +932,7 @@
         tCtx.save();
         tCtx.translate(cx, cy);
         if (p.type === 'truck') {
-          tCtx.rotate(-0.22);
+          tCtx.rotate(-0.2);
           tCtx.fillStyle = 'rgba(0,0,0,0.45)';
           tCtx.fillRect(-17, -8, 36, 20);
           tCtx.fillStyle = '#3f493f';
@@ -994,34 +985,38 @@
         tCtx.restore();
       }
 
+      // Fortified Command Bunker facing NORTH (upward toward incoming horde)
       const bx = (map.bunker.col + 0.5) * TILE;
       const by = (map.bunker.row + 0.5) * TILE;
       tCtx.save();
       tCtx.translate(bx, by);
       tCtx.fillStyle = '#1e293b';
-      tCtx.fillRect(-24, -36, 62, 72);
+      tCtx.fillRect(-38, -22, 76, 62);
       tCtx.strokeStyle = '#64748b';
       tCtx.lineWidth = 2;
-      tCtx.strokeRect(-24, -36, 62, 72);
+      tCtx.strokeRect(-38, -22, 76, 62);
+      // North blast door
       tCtx.fillStyle = '#0f172a';
-      tCtx.fillRect(-24, -18, 12, 36);
+      tCtx.fillRect(-18, -22, 36, 12);
       tCtx.fillStyle = '#f59e0b';
-      tCtx.fillRect(-24, -22, 6, 4);
-      tCtx.fillRect(-24, 18, 6, 4);
+      tCtx.fillRect(-22, -22, 4, 6);
+      tCtx.fillRect(18, -22, 4, 6);
+      // Armored roof
       tCtx.fillStyle = '#334155';
-      tCtx.fillRect(-8, -28, 38, 56);
+      tCtx.fillRect(-30, -6, 60, 40);
       tCtx.fillStyle = '#475569';
-      for (let ry = -22; ry <= 18; ry += 10) tCtx.fillRect(-4, ry, 30, 5);
+      for (let rx = -24; rx <= 20; rx += 11) tCtx.fillRect(rx, -2, 5, 32);
+      // Command radar ring
       tCtx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
       tCtx.lineWidth = 2;
       tCtx.beginPath();
-      tCtx.arc(11, 0, 13, 0, Math.PI * 2);
+      tCtx.arc(0, 14, 13, 0, Math.PI * 2);
       tCtx.stroke();
       tCtx.restore();
     }
 
     function pointOnPath(dist) {
-      if (dist <= 0) return { x: state.pathPts[0].x, y: state.pathPts[0].y, angle: 0 };
+      if (dist <= 0) return { x: state.pathPts[0].x, y: state.pathPts[0].y, angle: Math.PI * 0.5 };
       if (dist >= state.totalPathLen) {
         const last = state.pathPts[state.pathPts.length - 1];
         const prev = state.pathPts[state.pathPts.length - 2];
@@ -1046,7 +1041,7 @@
 
     function initWeatherParticles() {
       state.rainDrops = [];
-      for (let i = 0; i < 160; i++) {
+      for (let i = 0; i < 130; i++) {
         state.rainDrops.push({
           x: Math.random() * W,
           y: Math.random() * H,
@@ -1055,12 +1050,12 @@
         });
       }
       state.fogWisps = [];
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 12; i++) {
         state.fogWisps.push({
           x: Math.random() * W,
           y: Math.random() * H,
-          r: 80 + Math.random() * 110,
-          vx: 8 + Math.random() * 14,
+          r: 70 + Math.random() * 95,
+          vx: 7 + Math.random() * 12,
           alpha: 0.04 + Math.random() * 0.05
         });
       }
@@ -1149,7 +1144,7 @@
       if (state.wave > 0 && state.betweenTimer > 1) {
         const bonus = Math.min(15, Math.ceil(state.betweenTimer * 1.5));
         addMoney(bonus);
-        spawnFloatText(W * 0.5, 54, `+$${bonus} Early Call Bonus`, '#fbbf24');
+        spawnFloatText(W * 0.5, 58, `+$${bonus} Early Call`, '#fbbf24');
       }
 
       state.wave++;
@@ -1174,9 +1169,10 @@
       state.spawnQueue.sort((a, b) => a.time - b.time);
 
       sfx.wave();
+      haptic(14);
       const wInfo = WEATHERS[state.weather];
       const hasBoss = cfg.groups.some(g => g.t === 'boss');
-      showToast(hasBoss ? `⚠ WAVE ${state.wave}: BOSS INBOUND — ${wInfo.name.toUpperCase()}` : `WAVE ${state.wave} DEPLOYED — ${wInfo.name}`);
+      showToast(hasBoss ? `⚠ W${state.wave}: BOSS — ${wInfo.name.toUpperCase()}` : `WAVE ${state.wave} — ${wInfo.name}`);
       updateHud();
     }
 
@@ -1222,7 +1218,7 @@
       if (state.grid[row][col] !== 'empty') return false;
       const def = TOWER_DEFS[typeId];
       if (!def || state.money < def.cost) {
-        showToast('Insufficient Salvage Credits');
+        showToast('Not enough salvage');
         return false;
       }
 
@@ -1250,8 +1246,9 @@
         laserTarget: null
       };
       state.towers.push(tw);
-      state.selectedTower = tw;
+      state.selectedTower = null;
       sfx.build();
+      haptic(12);
       spawnBurst(tw.x, tw.y, '#f59e0b', 10, 60);
       updateHud();
       updateInspector();
@@ -1270,6 +1267,7 @@
       tw.invested += next.upgradeCost;
       tw.tier++;
       sfx.upgrade();
+      haptic(15);
       spawnBurst(tw.x, tw.y, '#34d399', 16, 85);
       spawnFloatText(tw.x, tw.y - 18, `MK ${['I','II','III'][tw.tier]}`, '#34d399');
       updateHud();
@@ -1285,6 +1283,7 @@
       state.towers = state.towers.filter(t => t !== tw);
       state.selectedTower = null;
       sfx.sell();
+      haptic(10);
       spawnBurst(tw.x, tw.y, '#94a3b8', 10, 55);
       spawnFloatText(tw.x, tw.y - 10, `+$${refund}`, '#fbbf24');
       updateHud();
@@ -1341,15 +1340,17 @@
         const addSpd = (1 + Math.min(0.28, (state.wave - 1) * 0.015)) * diff.spdMul;
         if (z.bossStage < 1 && z.hp <= z.maxHp * 0.66) {
           z.bossStage = 1;
-          showToast('⚠ BEHEMOTH ENRAGED — RUNNERS RELEASED!');
+          haptic(25);
+          showToast('⚠ BEHEMOTH ENRAGED — RUNNERS!');
           for (let i = 0; i < 5; i++) {
             spawnZombie('runner', addHp, Math.max(0, z.dist - 10 - i * 14), addSpd);
           }
         } else if (z.bossStage < 2 && z.hp <= z.maxHp * 0.33) {
           z.bossStage = 2;
           state.shake = Math.max(state.shake, 9);
+          haptic(35);
           spawnShockwave(z.x, z.y, 120, '#fb7185');
-          showToast('⚠ BEHEMOTH SHOCKWAVE ROAR — TURRETS JOLTED!');
+          showToast('⚠ BOSS ROAR — TURRETS JOLTED!');
           for (const tw of state.towers) {
             if (Math.hypot(tw.x - z.x, tw.y - z.y) <= 120) {
               tw.stunTimer = Math.max(tw.stunTimer, 1.2);
@@ -1405,9 +1406,10 @@
 
       if (d.boss) {
         sfx.explosion();
+        haptic(40);
         state.shake = Math.max(state.shake, 14);
         spawnShockwave(z.x, z.y, 130, '#fb7185');
-        showToast(`BEHEMOTH ELIMINATED! +$${z.reward} SALVAGE`);
+        showToast(`BEHEMOTH DOWN! +$${z.reward}`);
       }
       updateHud();
       if (state.selectedTower === tower) updateInspector();
@@ -1527,7 +1529,8 @@
         state.abilityCds.overdrive = ab.cd;
         state.overdriveTimer = 7.0;
         sfx.overdrive();
-        showToast('⚡ TURRET OVERDRIVE ENGAGED — +65% FIRE RATE (7s)');
+        haptic(20);
+        showToast('⚡ OVERDRIVE — +65% FIRE RATE (7s)');
         for (const tw of state.towers) spawnBurst(tw.x, tw.y, '#f59e0b', 10, 75);
         state.armedAbility = null;
         updateAbilityUI();
@@ -1537,6 +1540,8 @@
       if (x === undefined || y === undefined) {
         state.armedAbility = (state.armedAbility === id) ? null : id;
         state.selectedBuild = null;
+        state.selectedTower = null;
+        updateInspector();
         updateDockUI();
         updateAbilityUI();
         return true;
@@ -1547,18 +1552,20 @@
 
       if (id === 'flare') {
         sfx.flare();
-        state.flares.push({ x, y, radius: 170, life: 11.0, maxLife: 11.0 });
+        haptic(15);
+        state.flares.push({ x, y, radius: 165, life: 11.0, maxLife: 11.0 });
         spawnBurst(x, y, '#fda4af', 18, 95);
-        spawnShockwave(x, y, 170, '#fb7185');
-        showToast('ILLUMINATION FLARE DEPLOYED — TARGETS EXPOSED (+20% DMG)');
+        spawnShockwave(x, y, 165, '#fb7185');
+        showToast('FLARE DEPLOYED (+20% DMG)');
       } else if (id === 'cryo') {
         sfx.cryo();
         sfx.explosion();
+        haptic(22);
         state.shake = Math.max(state.shake, 7);
-        spawnShockwave(x, y, 125, '#38bdf8');
+        spawnShockwave(x, y, 120, '#38bdf8');
         spawnBurst(x, y, '#7dd3fc', 26, 130);
         for (const z of state.zombies) {
-          if (z.hp > 0 && Math.hypot(z.x - x, z.y - y) <= 125) {
+          if (z.hp > 0 && Math.hypot(z.x - x, z.y - y) <= 120) {
             z.freezeTimer = Math.max(z.freezeTimer, z.type === 'boss' ? 1.4 : 3.0);
             z.slowFactor = 0.45;
             z.slowTimer = Math.max(z.slowTimer, 5.5);
@@ -1566,22 +1573,23 @@
             damageZombie(z, 30, 0.75, null, false);
           }
         }
-        state.zones.push({ kind: 'cryo', x, y, r: 115, life: 5.0, maxLife: 5.0 });
-        showToast('❄ CRYO BOMB DETONATED — HORDE FROZEN');
+        state.zones.push({ kind: 'cryo', x, y, r: 110, life: 5.0, maxLife: 5.0 });
+        showToast('❄ CRYO BOMB — HORDE FROZEN');
       } else if (id === 'airstrike') {
         sfx.airstrike();
+        haptic(28);
         const ang = -0.25;
         const bombs = [];
         for (let i = -2; i <= 2; i++) {
           bombs.push({
-            x: x + Math.cos(ang) * i * 62,
-            y: y + Math.sin(ang) * i * 62,
+            x: x + Math.cos(ang) * i * 54,
+            y: y + Math.sin(ang) * i * 54,
             delay: 0.75 + (i + 2) * 0.16,
             detonated: false
           });
         }
         state.airstrikes.push({ cx: x, cy: y, ang, elapsed: 0, bombs, life: 2.1 });
-        showToast('✈ GUNSHIP AIRSTRIKE INBOUND — CLEAR TARGET ZONE!');
+        showToast('✈ AIRSTRIKE INBOUND!');
       }
 
       updateAbilityUI();
@@ -1589,7 +1597,7 @@
     }
 
     // =========================================================================
-    // EFFECTS HELPERS
+    // EFFECTS & CAREER HELPERS
     // =========================================================================
     function addMoney(amt) {
       state.money += amt;
@@ -1622,7 +1630,7 @@
       const el = document.getElementById('toastMsg');
       el.textContent = msg;
       el.classList.remove('hidden');
-      state.toastTimer = 3.2;
+      state.toastTimer = 2.8;
     }
 
     function recordRunProgress(victory) {
@@ -1724,14 +1732,15 @@
           if (!b.detonated && as.elapsed >= b.delay) {
             b.detonated = true;
             sfx.explosion();
-            state.shake = Math.max(state.shake, 12);
-            spawnShockwave(b.x, b.y, 110, '#fb923c');
+            haptic(25);
+            state.shake = Math.max(state.shake, 11);
+            spawnShockwave(b.x, b.y, 105, '#fb923c');
             spawnBurst(b.x, b.y, '#f97316', 24, 155);
             spawnBurst(b.x, b.y, '#fef08a', 12, 95);
             state.decals.push({ x: b.x, y: b.y, r: 22, color: 'rgba(10,12,16,0.58)', life: 25, maxLife: 25 });
             state.zones.push({ kind: 'fire', x: b.x, y: b.y, r: 54, dps: 32, life: 3.6, maxLife: 3.6, tower: null });
             for (const z of state.zombies) {
-              if (z.hp > 0 && Math.hypot(z.x - b.x, z.y - b.y) <= 106) {
+              if (z.hp > 0 && Math.hypot(z.x - b.x, z.y - b.y) <= 104) {
                 damageZombie(z, 210, 0.85, null, true);
               }
             }
@@ -1806,7 +1815,8 @@
           state.baseAlarm = 1.0;
           state.shake = Math.max(state.shake, 10);
           sfx.hitBase();
-          spawnFloatText(z.x - 24, z.y - 16, `-${z.dmg} BASE HP`, '#fb7185');
+          haptic(35);
+          spawnFloatText(z.x, z.y - 24, `-${z.dmg} HP`, '#fb7185');
           state.zombies.splice(i, 1);
           updateHud();
           if (state.hp <= 0) {
@@ -1860,7 +1870,7 @@
           const t = Math.min(1, p.elapsed / p.dur);
           p.x = p.sx + (p.tx - p.sx) * t;
           p.y = p.sy + (p.ty - p.sy) * t;
-          p.arcZ = Math.sin(t * Math.PI) * 78;
+          p.arcZ = Math.sin(t * Math.PI) * 74;
           if (t >= 1) {
             sfx.explosion();
             state.shake = Math.max(state.shake, 7);
@@ -1973,7 +1983,7 @@
         state.waveActive = false;
         const clearBonus = 20 + state.wave * 5;
         addMoney(clearBonus);
-        spawnFloatText(W * 0.5, 66, `WAVE ${state.wave} CLEARED! +$${clearBonus}`, '#34d399');
+        spawnFloatText(W * 0.5, 74, `WAVE ${state.wave} CLEAR +$${clearBonus}`, '#34d399');
         recordRunProgress(state.wave >= 15);
 
         if (state.wave === 15 && !state.victoryShown) {
@@ -2036,9 +2046,10 @@
         ctx.restore();
       }
 
+      // Animated Bunker Radar Dish (bottom bunker)
       const map = MAPS[state.mapIdx];
-      const bx = (map.bunker.col + 0.5) * TILE + 11;
-      const by = (map.bunker.row + 0.5) * TILE;
+      const bx = (map.bunker.col + 0.5) * TILE;
+      const by = (map.bunker.row + 0.5) * TILE + 14;
       ctx.save();
       ctx.translate(bx, by);
       ctx.rotate(state.time * 1.4);
@@ -2066,32 +2077,32 @@
             ctx.strokeStyle = `rgba(249, 115, 22, ${0.5 + pulse * 0.5})`;
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(b.x, b.y, 26, 0, Math.PI * 2);
+            ctx.arc(b.x, b.y, 24, 0, Math.PI * 2);
             ctx.stroke();
             ctx.beginPath();
-            ctx.moveTo(b.x - 10, b.y); ctx.lineTo(b.x + 10, b.y);
-            ctx.moveTo(b.x, b.y - 10); ctx.lineTo(b.x, b.y + 10);
+            ctx.moveTo(b.x - 9, b.y); ctx.lineTo(b.x + 9, b.y);
+            ctx.moveTo(b.x, b.y - 9); ctx.lineTo(b.x, b.y + 9);
             ctx.stroke();
           }
         }
         const jetT = (as.elapsed - 0.35) / 1.1;
         if (jetT > -0.2 && jetT < 1.3) {
-          const jx = as.cx + Math.cos(as.ang) * ((jetT - 0.5) * 900);
-          const jy = as.cy + Math.sin(as.ang) * ((jetT - 0.5) * 900);
+          const jx = as.cx + Math.cos(as.ang) * ((jetT - 0.5) * 650);
+          const jy = as.cy + Math.sin(as.ang) * ((jetT - 0.5) * 650);
           ctx.translate(jx, jy);
           ctx.rotate(as.ang);
           ctx.fillStyle = 'rgba(2, 6, 12, 0.72)';
           ctx.beginPath();
-          ctx.moveTo(32, 0);
-          ctx.lineTo(-10, -42);
-          ctx.lineTo(-22, -38);
-          ctx.lineTo(-10, -7);
-          ctx.lineTo(-28, -14);
-          ctx.lineTo(-32, 0);
-          ctx.lineTo(-28, 14);
-          ctx.lineTo(-10, 7);
-          ctx.lineTo(-22, 38);
-          ctx.lineTo(-10, 42);
+          ctx.moveTo(30, 0);
+          ctx.lineTo(-9, -38);
+          ctx.lineTo(-20, -34);
+          ctx.lineTo(-9, -6);
+          ctx.lineTo(-26, -13);
+          ctx.lineTo(-29, 0);
+          ctx.lineTo(-26, 13);
+          ctx.lineTo(-9, 6);
+          ctx.lineTo(-20, 34);
+          ctx.lineTo(-9, 38);
           ctx.closePath();
           ctx.fill();
         }
@@ -2242,10 +2253,11 @@
         lCtx.fill();
       };
 
+      // Bunker floodlight shining NORTH up the highway
       const bx = (map.bunker.col + 0.5) * TILE;
       const by = (map.bunker.row + 0.5) * TILE;
-      cutCircle(bx, by, 140, 0.95);
-      cutCone(bx - 16, by, Math.PI, 240, 0.85, 0.95);
+      cutCircle(bx, by, 130, 0.95);
+      cutCone(bx, by - 14, -Math.PI * 0.5, 225, 0.85, 0.95);
 
       for (let i = 0; i < map.lamps.length; i++) {
         const l = map.lamps[i];
@@ -2253,7 +2265,8 @@
         cutCircle(l.x, l.y, 108 * flick, 0.88);
       }
 
-      cutCircle(24, state.pathPts[0].y, 70, 0.55);
+      // North entry gate glow
+      cutCircle(state.pathPts[0].x, 24, 72, 0.55);
 
       for (const tw of state.towers) {
         cutCircle(tw.x, tw.y, 52, 0.78);
@@ -2606,9 +2619,9 @@
         const tw = state.selectedTower;
         const tier = TOWER_DEFS[tw.type].tiers[tw.tier];
         ctx.save();
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.06)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.58)';
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.07)';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.arc(tw.x, tw.y, tier.range, 0, Math.PI * 2);
         ctx.fill();
@@ -2623,11 +2636,24 @@
         ctx.restore();
       }
 
+      if (state.quickBuildTile) {
+        const { col, row } = state.quickBuildTile;
+        const pulse = 0.55 + 0.35 * Math.sin(state.time * 8);
+        ctx.save();
+        ctx.strokeStyle = `rgba(245, 158, 11, ${pulse})`;
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(col * TILE + 2, row * TILE + 2, TILE - 4, TILE - 4);
+        ctx.fillRect(col * TILE + 2, row * TILE + 2, TILE - 4, TILE - 4);
+        ctx.restore();
+      }
+
       if (!state.mouse.inside) return;
 
       if (state.armedAbility) {
         const mx = state.mouse.x, my = state.mouse.y;
-        const r = state.armedAbility === 'flare' ? 175 : state.armedAbility === 'cryo' ? 130 : 125;
+        const r = state.armedAbility === 'flare' ? 165 : state.armedAbility === 'cryo' ? 120 : 115;
         const col = state.armedAbility === 'flare' ? '#fb7185' : state.armedAbility === 'cryo' ? '#38bdf8' : '#f97316';
         ctx.save();
         ctx.strokeStyle = col;
@@ -2637,8 +2663,8 @@
         if (state.armedAbility === 'airstrike') {
           ctx.translate(mx, my);
           ctx.rotate(-0.25);
-          ctx.strokeRect(-165, -48, 330, 96);
-          ctx.fillRect(-165, -48, 330, 96);
+          ctx.strokeRect(-140, -44, 280, 88);
+          ctx.fillRect(-140, -44, 280, 88);
         } else {
           ctx.beginPath();
           ctx.arc(mx, my, r, 0, Math.PI * 2);
@@ -2647,19 +2673,6 @@
         }
         ctx.restore();
         return;
-      }
-
-      if (state.quickBuildTile) {
-        const { col, row } = state.quickBuildTile;
-        const pulse = 0.55 + 0.35 * Math.sin(state.time * 8);
-        ctx.save();
-        ctx.strokeStyle = `rgba(245, 158, 11, ${pulse})`;
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
-        ctx.lineWidth = 2.2;
-        ctx.setLineDash([6, 4]);
-        ctx.strokeRect(col * TILE + 2, row * TILE + 2, TILE - 4, TILE - 4);
-        ctx.fillRect(col * TILE + 2, row * TILE + 2, TILE - 4, TILE - 4);
-        ctx.restore();
       }
 
       if (state.selectedBuild && state.hoverTile) {
@@ -2687,6 +2700,36 @@
     }
 
     // =========================================================================
+    // OBJECT-FIT:CONTAIN COORDINATE MAPPING (PIXEL-PERFECT ON EVERY PHONE)
+    // =========================================================================
+    function getCanvasContentRect() {
+      const rect = canvas.getBoundingClientRect();
+      const scale = Math.min(rect.width / W, rect.height / H);
+      const drawW = W * scale;
+      const drawH = H * scale;
+      const offX = (rect.width - drawW) * 0.5;
+      const offY = (rect.height - drawH) * 0.5;
+      return {
+        left: rect.left + offX,
+        top: rect.top + offY,
+        width: drawW,
+        height: drawH,
+        offX,
+        offY
+      };
+    }
+
+    function canvasCoords(e) {
+      const box = getCanvasContentRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - box.left) / Math.max(1, box.width)) * W,
+        y: ((clientY - box.top) / Math.max(1, box.height)) * H
+      };
+    }
+
+    // =========================================================================
     // UI BINDING & RENDERING
     // =========================================================================
     function towerIconSvg(typeId) {
@@ -2710,6 +2753,11 @@
       </svg>`;
     }
 
+    function closeSettingsMenu() {
+      document.getElementById('menuPopover').classList.add('hidden');
+      document.getElementById('btnGear').setAttribute('aria-expanded', 'false');
+    }
+
     function closeBubbles() {
       state.towerBubbleOpen = false;
       state.quickBuildTile = null;
@@ -2717,13 +2765,17 @@
       document.getElementById('tileBuildBubble').classList.add('hidden');
       document.getElementById('towerBubbleBtn').setAttribute('aria-expanded', 'false');
       document.getElementById('towerBubbleBtn').classList.remove('open');
+      closeSettingsMenu();
     }
 
     function setTowerBubbleOpen(open) {
       state.towerBubbleOpen = open;
+      closeSettingsMenu();
       if (open) {
         state.quickBuildTile = null;
+        state.selectedTower = null;
         document.getElementById('tileBuildBubble').classList.add('hidden');
+        updateInspector();
       }
       document.getElementById('towerBubbleMenu').classList.toggle('hidden', !open);
       const btn = document.getElementById('towerBubbleBtn');
@@ -2733,6 +2785,7 @@
 
     function openTileBubble(col, row) {
       if (!state.grid[row] || state.grid[row][col] !== 'empty') return;
+      closeSettingsMenu();
       state.towerBubbleOpen = false;
       document.getElementById('towerBubbleMenu').classList.add('hidden');
       document.getElementById('towerBubbleBtn').setAttribute('aria-expanded', 'false');
@@ -2746,18 +2799,18 @@
       bubble.classList.remove('hidden');
 
       const stage = canvas.parentElement;
-      const stageW = stage.clientWidth || W;
-      const stageH = stage.clientHeight || H;
-      const px = ((col + 0.5) / COLS) * stageW;
-      const py = ((row + 0.5) / ROWS) * stageH;
-      const bw = bubble.offsetWidth || 310;
-      const bh = bubble.offsetHeight || 66;
+      const stageRect = stage.getBoundingClientRect();
+      const box = getCanvasContentRect();
+      const px = (box.left - stageRect.left) + ((col + 0.5) / COLS) * box.width;
+      const py = (box.top - stageRect.top) + ((row + 0.5) / ROWS) * box.height;
+      const bw = bubble.offsetWidth || 280;
+      const bh = bubble.offsetHeight || 62;
 
       let left = px - bw * 0.5;
       let top = py - bh - 26;
-      if (top < 10) top = py + 26;
-      left = Math.max(8, Math.min(stageW - bw - 8, left));
-      top = Math.max(8, Math.min(stageH - bh - 8, top));
+      if (top < 10) top = py + 28;
+      left = Math.max(8, Math.min(stageRect.width - bw - 8, left));
+      top = Math.max(8, Math.min(stageRect.height - bh - 8, top));
       bubble.style.left = `${Math.round(left)}px`;
       bubble.style.top = `${Math.round(top)}px`;
     }
@@ -2781,10 +2834,9 @@
         btn.type = 'button';
         btn.className = 'tactical-btn tower-card';
         btn.innerHTML = `
-          <span class="kbd-badge hide-mobile">${def.key}</span>
+          <span class="kbd-badge desktop-only">${def.key}</span>
           <div>${towerIconSvg(def.id)}</div>
           <div class="tower-card-name">${def.short}</div>
-          <div class="tower-card-role hide-mobile">${def.role}</div>
           <div class="mono-num tower-card-cost">$${def.cost}</div>
         `;
         btn.title = `${def.name} ($${def.cost}) — ${def.tiers[0].desc}`;
@@ -2838,7 +2890,7 @@
         btn.innerHTML = `
           <div id="ab-fill-${ab.id}" class="ability-fill" style="height:0%"></div>
           <div class="ability-top">
-            <span class="kbd-badge hide-mobile">${ab.key}</span>
+            <span class="kbd-badge desktop-only">${ab.key}</span>
             <span class="ability-name">${ab.name}</span>
           </div>
           <span id="ab-cd-${ab.id}" class="mono-num ability-cd ready">READY</span>
@@ -2856,11 +2908,11 @@
       const txt = document.getElementById('modeBannerText');
       if (state.armedAbility) {
         const ab = ABILITY_DEFS.find(a => a.id === state.armedAbility);
-        txt.textContent = `TARGETING ${ab.name.toUpperCase()} — Tap battlefield to deploy`;
+        txt.textContent = `TAP MAP TO DROP ${ab.name.toUpperCase()}`;
         banner.classList.remove('hidden', 'build-mode');
       } else if (state.selectedBuild) {
         const d = TOWER_DEFS[state.selectedBuild];
-        txt.textContent = `PLACING ${d.name.toUpperCase()} ($${d.cost}) — Tap any off-road tile`;
+        txt.textContent = `PLACING ${d.short.toUpperCase()} ($${d.cost}) — Tap tile`;
         banner.classList.remove('hidden');
         banner.classList.add('build-mode');
       } else {
@@ -2881,13 +2933,12 @@
       }
       updateTileBubbleAffordability();
 
-      // Auto-clear selected build if player can no longer afford it
       if (state.selectedBuild && state.money < TOWER_DEFS[state.selectedBuild].cost) {
         state.selectedBuild = null;
       }
 
       const wrap = document.getElementById('towerBubbleWrap');
-      wrap.classList.toggle('hidden', !state.running || state.gameOver);
+      wrap.classList.toggle('hidden', !state.running || state.gameOver || Boolean(state.selectedTower));
 
       const bubbleBtn = document.getElementById('towerBubbleBtn');
       const bubbleIcon = document.getElementById('towerBubbleIcon');
@@ -2927,7 +2978,7 @@
         btn.disabled = !state.running || state.gameOver || cd > 0;
         btn.classList.toggle('ability-armed', state.armedAbility === ab.id);
         if (ab.id === 'overdrive' && state.overdriveTimer > 0) {
-          cdEl.textContent = `ACTIVE ${Math.ceil(state.overdriveTimer)}s`;
+          cdEl.textContent = `${Math.ceil(state.overdriveTimer)}s ON`;
           cdEl.className = 'mono-num ability-cd active';
           fillEl.style.height = '0%';
         } else if (cd > 0) {
@@ -2935,7 +2986,7 @@
           cdEl.className = 'mono-num ability-cd cooling';
           fillEl.style.height = `${Math.min(100, (cd / ab.cd) * 100)}%`;
         } else {
-          cdEl.textContent = state.armedAbility === ab.id ? 'ARMED' : 'READY';
+          cdEl.textContent = state.armedAbility === ab.id ? 'TAP MAP' : 'READY';
           cdEl.className = 'mono-num ability-cd ready';
           fillEl.style.height = '0%';
         }
@@ -2947,6 +2998,7 @@
       const tw = state.selectedTower;
       if (!tw) {
         bar.classList.add('hidden');
+        updateDockUI();
         return;
       }
       bar.classList.remove('hidden');
@@ -2959,7 +3011,7 @@
       document.getElementById('inspTier').textContent = `MK ${['I','II','III'][tw.tier]}`;
       document.getElementById('inspKills').textContent = `${tw.kills} kills`;
       document.getElementById('inspStats').textContent =
-        `DMG ${tier.dmg}${tier.pellets ? '×' + tier.pellets : ''} • ROF ${tier.rof.toFixed(1)}/s • RNG ${tier.range} • AP ${Math.round(tier.pen * 100)}%`;
+        `DMG ${tier.dmg}${tier.pellets ? '×' + tier.pellets : ''} • ${tier.rof.toFixed(1)}/s • RNG ${tier.range}`;
 
       document.querySelectorAll('.target-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.target === tw.targetMode);
@@ -2970,7 +3022,7 @@
       const upCost = document.getElementById('btnUpgradeCost');
       if (next) {
         upBtn.disabled = state.money < next.upgradeCost;
-        upLabel.textContent = `Upgrade → ${next.title}`;
+        upLabel.textContent = `→ ${next.title}`;
         upCost.textContent = `$${next.upgradeCost}`;
         upCost.classList.remove('hidden');
       } else {
@@ -2980,6 +3032,7 @@
       }
 
       document.getElementById('btnSell').textContent = `Sell +$${Math.round(tw.invested * 0.70)}`;
+      updateDockUI();
     }
 
     function updateWaveButton() {
@@ -2994,18 +3047,18 @@
       if (state.waveActive) {
         btn.disabled = true;
         const rem = state.spawnQueue.length + state.zombies.length;
-        txt.textContent = `WAVE ${state.wave} IN PROGRESS`;
-        sub.textContent = `${rem} HOSTILES`;
+        txt.textContent = `WAVE ${state.wave} ACTIVE`;
+        sub.textContent = `${rem} LEFT`;
       } else {
         btn.disabled = !state.running || state.gameOver;
         txt.textContent = state.wave === 0 ? 'DEPLOY WAVE 1' : `CALL WAVE ${nextWaveNum}`;
         if (state.wave > 0 && state.betweenTimer > 0) {
           const early = Math.min(15, Math.ceil(state.betweenTimer * 1.5));
           sub.textContent = state.autoWave
-            ? `Auto ${Math.ceil(state.betweenTimer)}s • +$${early}`
-            : `Early +$${early} [Space]`;
+            ? `${Math.ceil(state.betweenTimer)}s • +$${early}`
+            : `+$${early} ▶`;
         } else {
-          sub.textContent = '[Space]';
+          sub.textContent = 'GO ▶';
         }
       }
     }
@@ -3028,12 +3081,12 @@
       document.getElementById('hudMapName').textContent = map.name;
       const wEl = document.getElementById('hudWeather');
       wEl.textContent = wCfg.name;
-      wEl.className = wCfg.cls;
+      wEl.className = `weather-chip ${wCfg.cls}`;
 
       document.getElementById('hudMoney').textContent = Math.floor(state.money);
       document.getElementById('hudHp').textContent = `${state.hp}/${state.maxHp}`;
-      document.getElementById('hudWave').textContent = state.endless ? `${state.wave} ∞` : `${state.wave}/15`;
-      document.getElementById('hudKills').textContent = state.kills;
+      document.getElementById('hudWave').textContent = state.endless ? `${state.wave}∞` : `${state.wave}/15`;
+      document.getElementById('hudKills').textContent = `${state.kills} kills`;
       updateDockUI();
       updateWaveButton();
       if (state.selectedTower) updateInspector();
@@ -3044,7 +3097,9 @@
       state.paused = victory;
       state.selectedBuild = null;
       state.armedAbility = null;
+      state.selectedTower = null;
       closeBubbles();
+      updateInspector();
       updateDockUI();
       updateAbilityUI();
       recordRunProgress(victory);
@@ -3061,13 +3116,13 @@
         badge.textContent = 'DAWN REACHED — VICTORY';
         badge.className = 'end-badge victory';
         title.textContent = 'OUTPOST SECURED';
-        sub.textContent = 'You held Blackout Perimeter through all 15 waves. Ready to push into Endless Nightmare?';
+        sub.textContent = 'All 15 waves neutralized. Push into Endless Nightmare?';
         endlessBtn.classList.remove('hidden');
       } else {
         badge.textContent = 'OUTPOST OVERRUN';
         badge.className = 'end-badge defeat';
         title.textContent = 'PERIMETER BREACHED';
-        sub.textContent = 'The infected overwhelmed the command bunker blast doors.';
+        sub.textContent = 'The horde broke through the bunker blast doors.';
         endlessBtn.classList.add('hidden');
       }
 
@@ -3123,27 +3178,17 @@
       document.getElementById('endOverlay').classList.add('hidden');
       document.getElementById('pauseOverlay').classList.add('hidden');
       document.getElementById('bossBarWrap').classList.add('hidden');
-      document.getElementById('btnPause').textContent = 'Pause';
+      document.getElementById('btnPause').textContent = '❚❚';
 
       updateHud();
       updateAbilityUI();
       updateInspector();
-      showToast(`${diff.name.toUpperCase()} — Tap the Turrets bubble or any off-road tile to build`);
+      showToast('Tap any off-road tile or the Turrets bubble to build');
     }
 
     // =========================================================================
-    // INPUT HANDLING (MOUSE, TOUCH, KEYBOARD)
+    // INPUT HANDLING (TOUCH, MOUSE, KEYBOARD)
     // =========================================================================
-    function canvasCoords(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: ((clientX - rect.left) / rect.width) * W,
-        y: ((clientY - rect.top) / rect.height) * H
-      };
-    }
-
     canvas.addEventListener('mousemove', (e) => {
       const pos = canvasCoords(e);
       state.mouse.x = pos.x;
@@ -3173,9 +3218,11 @@
     canvas.addEventListener('pointerdown', (e) => {
       if (e.button === 2) return;
       sfx.init();
+      closeSettingsMenu();
       if (!state.running || state.gameOver) return;
 
       const pos = canvasCoords(e);
+      if (pos.x < 0 || pos.x > W || pos.y < 0 || pos.y > H) return;
       state.mouse.x = pos.x;
       state.mouse.y = pos.y;
 
@@ -3196,7 +3243,7 @@
       const existing = state.towers.find(t => t.col === col && t.row === row);
       if (existing) {
         closeBubbles();
-        state.selectedTower = existing;
+        state.selectedTower = (state.selectedTower === existing) ? null : existing;
         state.selectedBuild = null;
         updateDockUI();
         updateInspector();
@@ -3209,6 +3256,12 @@
         return;
       }
 
+      if (state.selectedTower) {
+        state.selectedTower = null;
+        updateInspector();
+        return;
+      }
+
       if (state.grid[row] && state.grid[row][col] === 'empty') {
         if (state.quickBuildTile && state.quickBuildTile.col === col && state.quickBuildTile.row === row) {
           closeBubbles();
@@ -3217,8 +3270,6 @@
         }
       } else {
         closeBubbles();
-        state.selectedTower = null;
-        updateInspector();
       }
     });
 
@@ -3263,6 +3314,7 @@
     document.getElementById('towerBubbleBtn').addEventListener('click', (e) => {
       e.stopPropagation();
       sfx.init();
+      haptic(8);
       state.armedAbility = null;
       setTowerBubbleOpen(!state.towerBubbleOpen);
       updateAbilityUI();
@@ -3289,17 +3341,25 @@
       updateAbilityUI();
     });
 
+    document.getElementById('btnGear').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pop = document.getElementById('menuPopover');
+      const nowOpen = pop.classList.toggle('hidden') === false;
+      document.getElementById('btnGear').setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+    });
+
     function toggleSpeed() {
       state.speed = state.speed === 1 ? 2 : 1;
       const btn = document.getElementById('btnSpeed');
       btn.textContent = `${state.speed}x`;
       btn.classList.toggle('selected', state.speed === 2);
+      haptic(8);
     }
 
     function togglePause() {
       if (!state.running || state.gameOver) return;
       state.paused = !state.paused;
-      document.getElementById('btnPause').textContent = state.paused ? 'Resume' : 'Pause';
+      document.getElementById('btnPause').textContent = state.paused ? '▶' : '❚❚';
       document.getElementById('pauseOverlay').classList.toggle('hidden', !state.paused);
     }
 
@@ -3317,7 +3377,7 @@
 
     function syncSoundButtons() {
       const btn = document.getElementById('btnSound');
-      btn.textContent = sfx.enabled ? 'SFX On' : 'SFX Off';
+      btn.textContent = sfx.enabled ? 'SFX: On' : 'SFX: Off';
       btn.classList.toggle('muted', !sfx.enabled);
       const tBtn = document.getElementById('btnTitleSound');
       if (tBtn) {
@@ -3349,11 +3409,9 @@
         const pw = cv.width, ph = cv.height;
         const sx = pw / W, sy = ph / H;
 
-        // Tactical blueprint backdrop
         c.fillStyle = '#0c131d';
         c.fillRect(0, 0, pw, ph);
 
-        // Subtle grid lines
         c.strokeStyle = 'rgba(148, 163, 184, 0.08)';
         c.lineWidth = 1;
         for (let col = 1; col < COLS; col++) {
@@ -3370,7 +3428,6 @@
           y: (row + 0.5) * TILE * sy
         }));
 
-        // Road outline & asphalt
         c.save();
         c.lineCap = 'square';
         c.lineJoin = 'miter';
@@ -3384,19 +3441,17 @@
         c.lineWidth = TILE * sx * 0.72;
         c.stroke();
 
-        // Dashed amber route line
-        c.strokeStyle = 'rgba(245, 158, 11, 0.65)';
-        c.lineWidth = 1.5;
+        c.strokeStyle = 'rgba(245, 158, 11, 0.68)';
+        c.lineWidth = 1.4;
         c.setLineDash([4, 4]);
         c.stroke();
         c.setLineDash([]);
         c.restore();
 
-        // Streetlamp amber glows
         for (const lamp of map.lamps) {
           const lx = lamp.x * sx, ly = lamp.y * sy;
           const g = c.createRadialGradient(lx, ly, 1, lx, ly, 14);
-          g.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+          g.addColorStop(0, 'rgba(253, 224, 71, 0.48)');
           g.addColorStop(1, 'rgba(253, 224, 71, 0)');
           c.fillStyle = g;
           c.beginPath();
@@ -3404,21 +3459,21 @@
           c.fill();
         }
 
-        // Entry chevron
-        const ey = pts[0].y;
+        // North entry arrow pointing down
+        const ex = pts[0].x;
         c.fillStyle = '#f59e0b';
         c.beginPath();
-        c.moveTo(4, ey - 5);
-        c.lineTo(11, ey);
-        c.lineTo(4, ey + 5);
+        c.moveTo(ex - 5, 4);
+        c.lineTo(ex, 11);
+        c.lineTo(ex + 5, 4);
         c.closePath();
         c.fill();
 
-        // Command Bunker marker
+        // South Command Bunker
         const bx = (map.bunker.col + 0.5) * TILE * sx;
         const by = (map.bunker.row + 0.5) * TILE * sy;
         const bg = c.createRadialGradient(bx, by, 2, bx, by, 22);
-        bg.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
+        bg.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
         bg.addColorStop(1, 'rgba(56, 189, 248, 0)');
         c.fillStyle = bg;
         c.beginPath();
@@ -3428,8 +3483,8 @@
         c.fillStyle = '#0f172a';
         c.strokeStyle = '#38bdf8';
         c.lineWidth = 1.6;
-        c.fillRect(bx - 7, by - 9, 14, 18);
-        c.strokeRect(bx - 7, by - 9, 14, 18);
+        c.fillRect(bx - 10, by - 7, 20, 14);
+        c.strokeRect(bx - 10, by - 7, 20, 14);
       });
     }
 
@@ -3444,9 +3499,9 @@
       const brief = document.getElementById('diffBriefText');
       if (brief) {
         const threat = pendingDifficulty === 'normal'
-          ? 'Standard Horde Scaling'
-          : (pendingDifficulty === 'hardcore' ? '+28% Enemy HP • +8% Speed' : '+52% Enemy HP • +14% Speed');
-        brief.textContent = `$${d.money} Starting Salvage • ${d.hp} Bunker HP • ${threat}`;
+          ? 'Standard Horde'
+          : (pendingDifficulty === 'hardcore' ? '+28% HP • +8% Spd' : '+52% HP • +14% Spd');
+        brief.textContent = `$${d.money} Salvage • ${threat}`;
       }
     }
 
@@ -3461,7 +3516,7 @@
       document.getElementById('btnResumeMenu').classList.toggle('hidden', !canResume);
       if (fromInGame && canResume) {
         state.paused = true;
-        document.getElementById('btnPause').textContent = 'Resume';
+        document.getElementById('btnPause').textContent = '▶';
         document.getElementById('pauseOverlay').classList.add('hidden');
       }
       renderCareerRecords();
@@ -3475,7 +3530,7 @@
       closeBubbles();
       if (state.running && !state.gameOver) {
         state.paused = true;
-        document.getElementById('btnPause').textContent = 'Resume';
+        document.getElementById('btnPause').textContent = '▶';
         document.getElementById('pauseOverlay').classList.add('hidden');
       }
       renderCareerRecords();
@@ -3488,21 +3543,18 @@
     document.getElementById('btnTitleStart').addEventListener('click', () => {
       sfx.init();
       sfx.build();
+      haptic(10);
       openMapSelect(false);
     });
 
-    document.getElementById('btnBackToTitle').addEventListener('click', () => {
-      openTitleScreen();
-    });
-
-    document.getElementById('btnMenu').addEventListener('click', () => {
-      openMapSelect(true);
-    });
+    document.getElementById('btnBackToTitle').addEventListener('click', openTitleScreen);
+    document.getElementById('btnMenu').addEventListener('click', () => openMapSelect(true));
+    document.getElementById('btnPopTitle').addEventListener('click', openTitleScreen);
 
     document.getElementById('btnResumeMenu').addEventListener('click', () => {
       document.getElementById('startOverlay').classList.add('hidden');
       state.paused = false;
-      document.getElementById('btnPause').textContent = 'Pause';
+      document.getElementById('btnPause').textContent = '❚❚';
     });
 
     document.getElementById('btnNextWave').addEventListener('click', () => {
@@ -3521,6 +3573,7 @@
       btn.addEventListener('click', () => {
         if (!state.selectedTower) return;
         state.selectedTower.targetMode = btn.dataset.target;
+        haptic(6);
         updateInspector();
       });
     });
@@ -3552,14 +3605,13 @@
 
     document.getElementById('btnStartGame').addEventListener('click', () => {
       sfx.init();
+      haptic(14);
       state.mapIdx = pendingMapIdx;
       state.difficulty = pendingDifficulty;
       resetGame();
     });
     document.getElementById('btnPlayAgain').addEventListener('click', resetGame);
-    document.getElementById('btnEndMaps').addEventListener('click', () => {
-      openMapSelect(false);
-    });
+    document.getElementById('btnEndMaps').addEventListener('click', () => openMapSelect(false));
     document.getElementById('btnEndTitle').addEventListener('click', () => {
       state.running = false;
       openTitleScreen();
@@ -3571,7 +3623,7 @@
       state.betweenTimer = 8;
       document.getElementById('endOverlay').classList.add('hidden');
       updateHud();
-      showToast('ENDLESS NIGHTMARE ACTIVATED — HOLD UNTIL FALLEN');
+      showToast('ENDLESS NIGHTMARE — HOLD UNTIL FALLEN');
     });
 
     // =========================================================================
@@ -3593,7 +3645,6 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       if (!state.running) {
-        // Gentle atmospheric background motion behind Title / Map Select
         state.time += dt * 0.7;
         for (const f of state.fogWisps) {
           f.x += f.vx * dt;

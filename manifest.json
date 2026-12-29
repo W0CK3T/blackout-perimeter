@@ -1,11 +1,11 @@
 {
   "name": "Blackout Perimeter",
   "short_name": "Blackout TD",
-  "description": "Tactical night-outpost zombie tower defense game with searchlights, dynamic weather, turret upgrades, and commander abilities.",
+  "description": "Mobile-first tactical night-outpost zombie tower defense game with searchlights, dynamic weather, turret upgrades, and commander abilities.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#070b10",
   "theme_color": "#070b10",
   "icons": [
