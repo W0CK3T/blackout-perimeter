@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=1.5.0" />
+  <link rel="stylesheet" href="./styles.css?v=1.6.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -119,7 +119,7 @@
         <button id="towerBubbleBtn" class="tower-bubble-btn" type="button" title="Open Squad (B)" aria-expanded="false" aria-controls="towerBubbleMenu">
           <span id="towerBubbleIcon"></span>
           <span id="towerBubbleLabel" class="tower-bubble-label">Squad</span>
-          <span id="towerBubbleBadge" class="tower-bubble-badge mono-num">5</span>
+          <span id="towerBubbleBadge" class="tower-bubble-badge mono-num">7</span>
         </button>
       </div>
 
@@ -229,7 +229,7 @@
         </div>
       </div>
 
-      <div class="title-version mono-num">v1.5.0 • PC &amp; MOBILE</div>
+      <div class="title-version mono-num">v1.6.0 • PC &amp; MOBILE</div>
     </div>
   </div>
 
@@ -271,7 +271,7 @@
             <span class="map-card-title">Dockyard Switchback</span>
             <span class="map-card-tag" style="color:#38bdf8;">Long Corridor</span>
           </div>
-          <p class="map-card-desc">Tight horizontal switchbacks ideal for cryo slowdown, shotguns, and mortar splash.</p>
+          <p class="map-card-desc">Tight horizontal switchbacks ideal for sticky foam, grenades, shotguns, and mortar splash.</p>
           <div class="map-card-record mono-num">
             <span id="recMap1">No record yet</span>
             <span id="winMap1" style="color:#fcd34d;"></span>
@@ -330,7 +330,7 @@
     // =========================================================================
     // VERSIONING, SAFE LOCAL SAVE MIGRATION, HAPTICS & LIVE UPDATE CHECKER
     // =========================================================================
-    const APP_VERSION = '1.5.0';
+    const APP_VERSION = '1.6.0';
     const SAVE_KEY = 'blackout_perimeter_v1';
     const SAVE_SCHEMA = 2;
 
@@ -547,21 +547,21 @@
           { title: 'Barrett Recon', dmg: 195, rof: 0.80, range: 345, pen: 1.0, pierce: 2, critLit: 1.40, splash: 38, upgradeCost: 275, desc: 'Armor shred + shockwave' }
         ]
       },
-      cryo: {
-        id: 'cryo',
+      foam: {
+        id: 'foam',
         key: '4',
-        name: 'Cryo Tech',
-        short: 'Cryo Tech',
-        role: 'Freeze + Amp',
+        name: 'Foam Sprayer',
+        short: 'Foam',
+        role: 'Sticky Slow',
         cost: 115,
-        color: '#38bdf8',
-        lightColor: 'rgba(90, 210, 255, 0.28)',
-        lightArc: 0.58,
+        color: '#2dd4bf',
+        lightColor: 'rgba(180, 250, 238, 0.26)',
+        lightArc: 0.60,
         lightRangeMul: 1.1,
         tiers: [
-          { title: 'Cryo Tech', dmg: 11, rof: 1.25, range: 140, pen: 0.5, splash: 45, slow: 0.38, slowDur: 2.3, amp: 1.15, desc: 'Slows 38% & chills' },
-          { title: 'Sub-Zero Spec', dmg: 19, rof: 1.45, range: 156, pen: 0.65, splash: 58, slow: 0.48, slowDur: 2.8, amp: 1.22, upgradeCost: 145, desc: 'Wide chill +22% dmg taken' },
-          { title: 'Glacial Warden', dmg: 30, rof: 1.65, range: 174, pen: 0.85, splash: 72, slow: 0.58, slowDur: 3.3, amp: 1.28, stunChance: 0.16, upgradeCost: 235, desc: 'Deep freeze lockdown' }
+          { title: 'Foam Sprayer', dmg: 11, rof: 1.30, range: 142, pen: 0.50, splash: 46, slow: 0.42, slowDur: 2.6, amp: 1.15, puddle: false, desc: 'Sticky foam slows 42%' },
+          { title: 'Polymer Hose', dmg: 19, rof: 1.50, range: 158, pen: 0.65, splash: 58, slow: 0.52, slowDur: 3.1, amp: 1.22, puddle: true, upgradeCost: 145, desc: 'Foam puddles +22% dmg taken' },
+          { title: 'Flash-Foam Rig', dmg: 29, rof: 1.70, range: 176, pen: 0.85, splash: 72, slow: 0.62, slowDur: 3.6, amp: 1.30, puddle: true, stunChance: 0.18, upgradeCost: 235, desc: 'Hardens to glue horde solid' }
         ]
       },
       mortar: {
@@ -579,6 +579,40 @@
           { title: 'Demo Specialist', dmg: 58, rof: 0.42, range: 255, minRange: 65, pen: 0.50, splash: 68, burn: 0, salvo: 1, desc: 'High-explosive mortar' },
           { title: 'Napalm Sapper', dmg: 96, rof: 0.48, range: 285, minRange: 65, pen: 0.65, splash: 84, burn: 14, salvo: 1, upgradeCost: 195, desc: 'Napalm burn zone' },
           { title: 'Hellfire Crew', dmg: 135, rof: 0.56, range: 315, minRange: 60, pen: 0.80, splash: 96, burn: 20, salvo: 2, upgradeCost: 295, desc: 'Dual salvo + stun' }
+        ]
+      },
+      grenade: {
+        id: 'grenade',
+        key: '6',
+        name: 'Grenadier',
+        short: 'Grenade',
+        role: 'Frag Toss',
+        cost: 125,
+        color: '#f97316',
+        lightColor: 'rgba(255, 198, 130, 0.24)',
+        lightArc: 0.54,
+        lightRangeMul: 1.05,
+        tiers: [
+          { title: 'Grenadier', dmg: 38, rof: 0.72, range: 168, pen: 0.35, splash: 56, burn: 0, cluster: 0, desc: 'Fast arcing frag grenade' },
+          { title: 'Pyro Thrower', dmg: 62, rof: 0.85, range: 186, pen: 0.50, splash: 66, burn: 11, cluster: 0, upgradeCost: 155, desc: 'Bigger blast + fire pool' },
+          { title: 'Cluster Sapper', dmg: 90, rof: 0.98, range: 206, pen: 0.65, splash: 74, burn: 14, cluster: 3, upgradeCost: 245, desc: 'Splits into 3 mini-frags' }
+        ]
+      },
+      missile: {
+        id: 'missile',
+        key: '7',
+        name: 'Missile Trooper',
+        short: 'Missile',
+        role: 'Homing AT',
+        cost: 195,
+        color: '#c084fc',
+        lightColor: 'rgba(225, 185, 255, 0.22)',
+        lightArc: 0.34,
+        lightRangeMul: 0.95,
+        tiers: [
+          { title: 'Rocket Trooper', dmg: 88, rof: 0.46, range: 275, pen: 0.85, splash: 54, salvo: 1, stun: false, desc: 'Homing anti-armor missile' },
+          { title: 'Javelin Spec', dmg: 140, rof: 0.54, range: 310, pen: 0.95, splash: 66, salvo: 1, stun: true, upgradeCost: 215, desc: 'Heavy warhead + shock stun' },
+          { title: 'Hydra Launcher', dmg: 175, rof: 0.62, range: 345, pen: 1.0, splash: 74, salvo: 2, stun: true, upgradeCost: 320, desc: 'Twin lock-on missile salvo' }
         ]
       }
     };
@@ -712,6 +746,9 @@
       shotgun() { if (!this.canPlay('sg', 0.12)) return; this.playNoise(0.16, 700, 0.7, 0.18, 'lowpass'); this.playTone(130, 38, 0.14, 'triangle', 0.15); }
       sniper() { if (!this.canPlay('sn', 0.15)) return; this.playNoise(0.18, 2800, 0.9, 0.16, 'highpass'); this.playTone(460, 65, 0.16, 'sawtooth', 0.12); }
       cryo() { if (!this.canPlay('cr', 0.12)) return; this.playNoise(0.18, 3400, 2.2, 0.09); this.playTone(920, 520, 0.16, 'sine', 0.06); }
+      foam() { if (!this.canPlay('fm', 0.10)) return; this.playNoise(0.19, 1350, 1.3, 0.11, 'bandpass'); this.playTone(340, 190, 0.14, 'sine', 0.07); }
+      grenade() { if (!this.canPlay('gr', 0.14)) return; this.playNoise(0.09, 900, 1.5, 0.08); this.playTone(260, 420, 0.08, 'triangle', 0.06); }
+      missile() { if (!this.canPlay('ms', 0.18)) return; this.playNoise(0.32, 1650, 0.8, 0.16, 'bandpass'); this.playTone(190, 520, 0.28, 'sawtooth', 0.09); }
       mortar() { if (!this.canPlay('mo', 0.2)) return; this.playTone(110, 42, 0.22, 'sine', 0.16); this.playNoise(0.14, 380, 1.1, 0.12, 'lowpass'); }
       explosion() { if (!this.canPlay('ex', 0.08)) return; this.playNoise(0.38, 280, 0.6, 0.24, 'lowpass'); this.playTone(95, 24, 0.34, 'triangle', 0.2); }
       flare() { if (!this.canPlay('fl', 0.2)) return; this.playTone(300, 980, 0.25, 'sine', 0.09); this.playNoise(0.45, 2600, 1.5, 0.08); }
@@ -1494,17 +1531,19 @@
           kind: 'beam', x: muzX, y: muzY, tx: lastHitX, ty: lastHitY,
           life: 0.16, maxLife: 0.16, color: '#fca5a5'
         });
-      } else if (tw.type === 'cryo') {
-        sfx.cryo();
+      } else if (tw.type === 'foam') {
+        sfx.foam();
         state.projectiles.push({
-          kind: 'cryo', x: muzX, y: muzY,
+          kind: 'foam', x: muzX, y: muzY,
           tx: target.x, ty: target.y,
-          vx: Math.cos(ang) * 380, vy: Math.sin(ang) * 380,
+          vx: Math.cos(ang) * 355, vy: Math.sin(ang) * 355,
           dmg: tier.dmg, pen: tier.pen, splash: tier.splash,
           slow: tier.slow, slowDur: tier.slowDur, amp: tier.amp,
+          puddle: !!tier.puddle,
           stunChance: tier.stunChance || 0,
-          tower: tw, life: 0.8, color: '#38bdf8'
+          tower: tw, life: 0.85, color: '#e2e8f0'
         });
+        spawnBurst(muzX, muzY, '#f8fafc', 4, 55);
       } else if (tw.type === 'mortar') {
         sfx.mortar();
         const salvo = tier.salvo || 1;
@@ -1520,6 +1559,38 @@
             kind: 'shell', sx: muzX, sy: muzY, x: muzX, y: muzY, tx, ty,
             elapsed: 0, dur, dmg: tier.dmg, pen: tier.pen, splash: tier.splash,
             burn: tier.burn || 0, stun: tw.tier === 2, tower: tw
+          });
+        }
+      } else if (tw.type === 'grenade') {
+        sfx.grenade();
+        const leadDist = Math.min(state.totalPathLen, target.dist + target.speed * 0.30);
+        const leadPos = pointOnPath(leadDist);
+        state.projectiles.push({
+          kind: 'grenade', sx: muzX, sy: muzY, x: muzX, y: muzY,
+          tx: leadPos.x, ty: leadPos.y,
+          elapsed: 0, dur: 0.44, arcH: 40,
+          dmg: tier.dmg, pen: tier.pen, splash: tier.splash,
+          burn: tier.burn || 0, cluster: tier.cluster || 0,
+          spin: Math.random() * Math.PI * 2, tower: tw
+        });
+      } else if (tw.type === 'missile') {
+        sfx.missile();
+        const salvo = tier.salvo || 1;
+        // Backblast smoke puff behind the trooper's launcher
+        const backX = tw.x - Math.cos(ang) * 14;
+        const backY = tw.y - Math.sin(ang) * 14;
+        spawnBurst(backX, backY, '#cbd5e1', 6, 65);
+        for (let s = 0; s < salvo; s++) {
+          const offsetAng = salvo > 1 ? (s === 0 ? -0.22 : 0.22) : 0;
+          const launchAng = ang + offsetAng;
+          const speed = 260;
+          state.projectiles.push({
+            kind: 'missile', x: muzX, y: muzY,
+            vx: Math.cos(launchAng) * speed, vy: Math.sin(launchAng) * speed,
+            angle: launchAng, speed, maxSpeed: 460,
+            dmg: tier.dmg, pen: tier.pen, splash: tier.splash,
+            stun: !!tier.stun, target, tower: tw, life: 2.2,
+            trailTimer: 0, color: '#c084fc'
           });
         }
       }
@@ -1726,6 +1797,11 @@
             } else if (zn.kind === 'cryo') {
               z.slowFactor = Math.min(z.slowFactor, 0.45);
               z.slowTimer = Math.max(z.slowTimer, 0.4);
+            } else if (zn.kind === 'foam') {
+              z.slowFactor = Math.min(z.slowFactor, zn.slowFactor || 0.55);
+              z.slowTimer = Math.max(z.slowTimer, 0.5);
+              z.foamTimer = Math.max(z.foamTimer || 0, 0.7);
+              z.ampFactor = Math.max(z.ampFactor, zn.amp || 1.18);
             }
           }
         }
@@ -1765,6 +1841,7 @@
           z.slowTimer -= simDt;
           if (z.slowTimer <= 0) { z.slowFactor = 1; z.ampFactor = 1; }
         }
+        if (z.foamTimer > 0) z.foamTimer = Math.max(0, z.foamTimer - simDt);
         if (z.freezeTimer > 0) z.freezeTimer = Math.max(0, z.freezeTimer - simDt);
 
         if (z.burnTimer > 0) {
@@ -1902,9 +1979,128 @@
           continue;
         }
 
+        if (p.kind === 'grenade') {
+          p.elapsed += simDt;
+          p.spin = (p.spin || 0) + simDt * 14;
+          const t = Math.min(1, p.elapsed / p.dur);
+          p.x = p.sx + (p.tx - p.sx) * t;
+          p.y = p.sy + (p.ty - p.sy) * t;
+          p.arcZ = Math.sin(t * Math.PI) * (p.arcH || 40);
+          if (t >= 1) {
+            sfx.explosion();
+            state.shake = Math.max(state.shake, p.isCluster ? 3.5 : 5.5);
+            spawnShockwave(p.tx, p.ty, p.splash, '#f97316');
+            spawnBurst(p.tx, p.ty, '#f97316', p.isCluster ? 10 : 16, 120);
+            spawnBurst(p.tx, p.ty, '#fde047', p.isCluster ? 5 : 8, 80);
+            state.decals.push({ x: p.tx, y: p.ty, r: p.isCluster ? 9 : 13, color: 'rgba(10,12,18,0.42)', life: 16, maxLife: 16 });
+            if (p.burn > 0 && !p.isCluster) {
+              state.zones.push({ kind: 'fire', x: p.tx, y: p.ty, r: p.splash * 0.56, dps: p.burn, life: 3.0, maxLife: 3.0, tower: p.tower });
+            }
+            for (const z of state.zombies) {
+              if (z.hp <= 0) continue;
+              const d = Math.hypot(z.x - p.tx, z.y - p.ty);
+              if (d <= p.splash) {
+                const falloff = 1 - (d / p.splash) * 0.4;
+                damageZombie(z, p.dmg * falloff, p.pen, p.tower, false);
+              }
+            }
+            // Mk III Cluster Sapper splits into bouncing mini-frags
+            if (p.cluster > 0) {
+              for (let c = 0; c < p.cluster; c++) {
+                const ca = (Math.PI * 2 * c) / p.cluster + Math.random() * 0.6;
+                const cd = 26 + Math.random() * 18;
+                state.projectiles.push({
+                  kind: 'grenade', isCluster: true,
+                  sx: p.tx, sy: p.ty, x: p.tx, y: p.ty,
+                  tx: Math.max(16, Math.min(W - 16, p.tx + Math.cos(ca) * cd)),
+                  ty: Math.max(16, Math.min(H - 16, p.ty + Math.sin(ca) * cd)),
+                  elapsed: 0, dur: 0.28, arcH: 22,
+                  dmg: p.dmg * 0.48, pen: p.pen, splash: 42,
+                  burn: 0, cluster: 0, spin: Math.random() * 6, tower: p.tower
+                });
+              }
+            }
+            state.projectiles.splice(i, 1);
+          }
+          continue;
+        }
+
+        if (p.kind === 'missile') {
+          p.life -= simDt;
+          // Re-acquire nearest living zombie if locked target died mid-flight
+          if (!p.target || p.target.hp <= 0) {
+            let best = null, bestD = 260;
+            for (const z of state.zombies) {
+              if (z.hp <= 0) continue;
+              const d = Math.hypot(z.x - p.x, z.y - p.y);
+              if (d < bestD) { bestD = d; best = z; }
+            }
+            p.target = best;
+          }
+          p.speed = Math.min(p.maxSpeed || 460, p.speed + 420 * simDt);
+          if (p.target && p.target.hp > 0) {
+            const desired = Math.atan2(p.target.y - p.y, p.target.x - p.x);
+            let diff = desired - p.angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            p.angle += Math.max(-7.5 * simDt, Math.min(7.5 * simDt, diff));
+          }
+          p.vx = Math.cos(p.angle) * p.speed;
+          p.vy = Math.sin(p.angle) * p.speed;
+          p.x += p.vx * simDt;
+          p.y += p.vy * simDt;
+
+          p.trailTimer = (p.trailTimer || 0) - simDt;
+          if (p.trailTimer <= 0) {
+            p.trailTimer = 0.025;
+            state.particles.push({
+              x: p.x - Math.cos(p.angle) * 6, y: p.y - Math.sin(p.angle) * 6,
+              vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 18,
+              r: 2.6, color: Math.random() < 0.4 ? '#fb923c' : '#cbd5e1',
+              life: 0.28, maxLife: 0.28, drag: 2.5
+            });
+          }
+
+          let mHit = false;
+          for (const z of state.zombies) {
+            if (z.hp <= 0) continue;
+            if (Math.hypot(z.x - p.x, z.y - p.y) <= z.radius + 9) { mHit = true; break; }
+          }
+          if (mHit || p.life <= 0 || p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) {
+            if (mHit) {
+              sfx.explosion();
+              state.shake = Math.max(state.shake, 7.5);
+              spawnShockwave(p.x, p.y, p.splash, '#c084fc');
+              spawnBurst(p.x, p.y, '#f97316', 18, 145);
+              spawnBurst(p.x, p.y, '#e9d5ff', 10, 95);
+              state.decals.push({ x: p.x, y: p.y, r: 15, color: 'rgba(10,12,18,0.48)', life: 18, maxLife: 18 });
+              for (const o of state.zombies) {
+                if (o.hp <= 0) continue;
+                const d = Math.hypot(o.x - p.x, o.y - p.y);
+                if (d <= p.splash) {
+                  const falloff = 1 - (d / p.splash) * 0.35;
+                  damageZombie(o, p.dmg * falloff, p.pen, p.tower, false);
+                  if (p.stun && o.type !== 'boss') o.freezeTimer = Math.max(o.freezeTimer, 0.55);
+                }
+              }
+            }
+            state.projectiles.splice(i, 1);
+          }
+          continue;
+        }
+
         p.x += p.vx * simDt;
         p.y += p.vy * simDt;
         p.life -= simDt;
+
+        if (p.kind === 'foam' && Math.random() < 0.45) {
+          state.particles.push({
+            x: p.x + (Math.random() - 0.5) * 4, y: p.y + (Math.random() - 0.5) * 4,
+            vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20,
+            r: 2.2 + Math.random() * 1.4, color: Math.random() < 0.5 ? '#f8fafc' : '#99f6e4',
+            life: 0.25, maxLife: 0.25, drag: 3
+          });
+        }
 
         if (p.kind === 'acid') {
           if (p.targetTower && Math.hypot(p.x - p.targetTower.x, p.y - p.targetTower.y) < 18) {
@@ -1919,14 +2115,26 @@
         }
 
         let hit = false;
-        const detonateCryo = () => {
-          spawnShockwave(p.x, p.y, p.splash, '#38bdf8');
-          spawnBurst(p.x, p.y, '#7dd3fc', 12, 80);
+        const detonateFoam = () => {
+          spawnShockwave(p.x, p.y, p.splash, '#99f6e4');
+          spawnBurst(p.x, p.y, '#f8fafc', 12, 75);
+          spawnBurst(p.x, p.y, '#5eead4', 6, 55);
+          if (p.puddle) {
+            // Limit overlapping foam puddles to keep map crisp
+            if (state.zones.filter(zn => zn.kind === 'foam').length < 8) {
+              state.zones.push({
+                kind: 'foam', x: p.x, y: p.y, r: p.splash * 0.65,
+                slowFactor: 1 - p.slow * 0.85, amp: p.amp,
+                life: 3.4, maxLife: 3.4
+              });
+            }
+          }
           for (const o of state.zombies) {
             if (o.hp > 0 && Math.hypot(o.x - p.x, o.y - p.y) <= p.splash) {
               damageZombie(o, p.dmg, p.pen, p.tower, false);
               o.slowFactor = Math.min(o.slowFactor, 1 - p.slow);
               o.slowTimer = Math.max(o.slowTimer, p.slowDur);
+              o.foamTimer = Math.max(o.foamTimer || 0, p.slowDur);
               o.ampFactor = Math.max(o.ampFactor, p.amp);
               if (p.stunChance && Math.random() < p.stunChance && o.type !== 'boss') {
                 o.freezeTimer = Math.max(o.freezeTimer, 1.0);
@@ -1939,8 +2147,8 @@
           if (z.hp <= 0) continue;
           if (Math.hypot(z.x - p.x, z.y - p.y) <= z.radius + 6) {
             hit = true;
-            if (p.kind === 'cryo') {
-              detonateCryo();
+            if (p.kind === 'foam') {
+              detonateFoam();
             } else {
               damageZombie(z, p.dmg, p.pen, p.tower, false);
               if (p.kb && z.type !== 'boss') z.dist = Math.max(0, z.dist - p.kb * (z.type === 'brute' ? 0.35 : 1));
@@ -1950,9 +2158,9 @@
             break;
           }
         }
-        if (!hit && p.kind === 'cryo' && (Math.hypot(p.tx - p.x, p.ty - p.y) <= 14 || p.life <= 0)) {
+        if (!hit && p.kind === 'foam' && (Math.hypot(p.tx - p.x, p.ty - p.y) <= 14 || p.life <= 0)) {
           hit = true;
-          detonateCryo();
+          detonateFoam();
         }
         if (hit || p.life <= 0) state.projectiles.splice(i, 1);
       }
@@ -2041,6 +2249,10 @@
           grad.addColorStop(0, `rgba(251, 146, 60, ${0.42 * a})`);
           grad.addColorStop(0.6, `rgba(234, 88, 12, ${0.24 * a})`);
           grad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+        } else if (zn.kind === 'foam') {
+          grad.addColorStop(0, `rgba(241, 245, 249, ${0.52 * a})`);
+          grad.addColorStop(0.55, `rgba(94, 234, 212, ${0.34 * a})`);
+          grad.addColorStop(1, 'rgba(45, 212, 191, 0)');
         } else {
           grad.addColorStop(0, `rgba(56, 189, 248, ${0.36 * a})`);
           grad.addColorStop(0.7, `rgba(14, 165, 233, ${0.18 * a})`);
@@ -2050,6 +2262,16 @@
         ctx.beginPath();
         ctx.arc(zn.x, zn.y, zn.r, 0, Math.PI * 2);
         ctx.fill();
+        if (zn.kind === 'foam') {
+          ctx.fillStyle = `rgba(248, 250, 252, ${0.45 * a})`;
+          for (let b = 0; b < 5; b++) {
+            const ba = b * 1.25 + (zn.x % 3);
+            const br = zn.r * (0.28 + (b % 3) * 0.16);
+            ctx.beginPath();
+            ctx.arc(zn.x + Math.cos(ba) * br, zn.y + Math.sin(ba) * br, 3.2 + (b % 2) * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
         ctx.restore();
       }
 
@@ -2433,31 +2655,31 @@
           c.fillStyle = '#1e2c22';
           c.fillRect(-12, -1.5, 4, 3);
         }
-      } else if (type === 'cryo') {
-        // Liquid-nitrogen cryo tanks strapped to back
+      } else if (type === 'foam') {
+        // Pressurized industrial foam tanks strapped to back
         const tankCount = tier === 0 ? 1 : 2;
         if (tankCount === 1) {
-          c.fillStyle = '#0369a1';
-          drawRoundedRect(c, -13, -5.5, 7, 11, 3);
+          c.fillStyle = '#0f766e';
+          drawRoundedRect(c, -13, -5.8, 7.2, 11.6, 3);
           c.fill();
-          c.fillStyle = '#7dd3fc';
-          c.fillRect(-11.2, -3.5, 3.4, 7);
+          c.fillStyle = '#f8fafc';
+          c.fillRect(-11.2, -3.6, 3.6, 7.2);
         } else {
-          c.fillStyle = '#0369a1';
-          drawRoundedRect(c, -13.5, -8.5, 7, 7, 3);
+          c.fillStyle = '#0f766e';
+          drawRoundedRect(c, -13.5, -8.8, 7, 7.2, 3);
           c.fill();
-          drawRoundedRect(c, -13.5, 1.5, 7, 7, 3);
+          drawRoundedRect(c, -13.5, 1.6, 7, 7.2, 3);
           c.fill();
-          c.fillStyle = tier === 2 ? '#e0f2fe' : '#7dd3fc';
-          c.fillRect(-11.8, -7, 3.4, 4);
-          c.fillRect(-11.8, 3, 3.4, 4);
+          c.fillStyle = tier === 2 ? '#ccfbf1' : '#f8fafc';
+          c.fillRect(-11.8, -7.2, 3.4, 4);
+          c.fillRect(-11.8, 3.2, 3.4, 4);
         }
-        // Cryo coolant hose to right arm
-        c.strokeStyle = '#38bdf8';
-        c.lineWidth = 1.7;
+        // Ribbed pressure hose to foam wand
+        c.strokeStyle = '#e2e8f0';
+        c.lineWidth = 2;
         c.beginPath();
         c.moveTo(-8, 6.5);
-        c.quadraticCurveTo(0, 11, 6 - recoilPx * 0.5, 5.5);
+        c.quadraticCurveTo(0, 11.5, 6 - recoilPx * 0.5, 5.5);
         c.stroke();
       } else if (type === 'mortar') {
         // Heavy demo rucksack + spare green mortar shells
@@ -2469,6 +2691,30 @@
         c.arc(-9.5, -4, 2, 0, Math.PI * 2);
         c.arc(-9.5, 4, 2, 0, Math.PI * 2);
         c.fill();
+      } else if (type === 'grenade') {
+        // Grenadier pouch pack + spare frag grenades clipped to belt
+        c.fillStyle = '#4d5d42';
+        drawRoundedRect(c, -12, -7, 6, 14, 2);
+        c.fill();
+        c.fillStyle = tier >= 1 ? '#f97316' : '#65a30d';
+        c.beginPath();
+        c.arc(-8.8, -4.5, 2.1, 0, Math.PI * 2);
+        c.arc(-8.8, 0, 2.1, 0, Math.PI * 2);
+        c.arc(-8.8, 4.5, 2.1, 0, Math.PI * 2);
+        c.fill();
+      } else if (type === 'missile') {
+        // Spec-ops rocket tube backpack with spare warhead tips
+        c.fillStyle = '#2e2640';
+        drawRoundedRect(c, -13.5, -8, 7.5, 16, 2.5);
+        c.fill();
+        c.strokeStyle = '#a855f7';
+        c.lineWidth = 1;
+        c.stroke();
+        c.fillStyle = '#c084fc';
+        c.beginPath();
+        c.arc(-9.6, -4.2, 2.1, 0, Math.PI * 2);
+        c.arc(-9.6, 4.2, 2.1, 0, Math.PI * 2);
+        c.fill();
       }
 
       // Shoulders & Tactical Jacket/Vest
@@ -2476,18 +2722,22 @@
         mg: tier === 2 ? '#334155' : '#4a5544',
         shotgun: tier === 2 ? '#432018' : '#334155',
         sniper: '#2d3f31',
-        cryo: '#dbeafe',
-        mortar: '#3f4f38'
+        foam: '#ca8a04',
+        mortar: '#3f4f38',
+        grenade: '#5c4b37',
+        missile: '#2e2640'
       };
       const trimColors = {
         mg: '#f59e0b',
         shotgun: '#fb923c',
         sniper: '#ef4444',
-        cryo: '#0284c7',
-        mortar: '#a3e635'
+        foam: '#2dd4bf',
+        mortar: '#a3e635',
+        grenade: '#f97316',
+        missile: '#c084fc'
       };
-      const skinColor = type === 'cryo' ? '#cbd5e1' : '#e0b48c';
-      const gloveColor = type === 'cryo' ? '#0284c7' : '#1e293b';
+      const skinColor = type === 'foam' ? '#e2e8f0' : '#e0b48c';
+      const gloveColor = type === 'foam' ? '#0f766e' : '#1e293b';
 
       c.fillStyle = vestColors[type];
       c.beginPath();
@@ -2497,8 +2747,8 @@
       c.lineWidth = 1.2;
       c.stroke();
 
-      // Shoulder armor pads (Mk II+ or Breacher/Heavy)
-      if (tier >= 1 || type === 'shotgun') {
+      // Shoulder armor pads (Mk II+ or Breacher/Missile)
+      if (tier >= 1 || type === 'shotgun' || type === 'missile') {
         c.fillStyle = tier === 2 ? '#1e293b' : '#475569';
         c.beginPath();
         c.ellipse(-1, -9.2, 4.2, 2.8, 0.2, 0, Math.PI * 2);
@@ -2511,20 +2761,35 @@
 
       // Arms + Weapon (recoil pulls gun & forearms back naturally)
       c.save();
-      c.translate(-recoilPx, 0);
+      if (type !== 'grenade') c.translate(-recoilPx, 0);
 
       // Left & Right Arms reaching forward to brace weapon
-      const sleeveCol = type === 'cryo' ? '#bfdbfe' : (type === 'sniper' ? '#364d3b' : '#293548');
+      const sleeveCol = type === 'foam' ? '#eab308' : (type === 'sniper' ? '#364d3b' : (type === 'missile' ? '#3b3054' : '#293548'));
       c.strokeStyle = sleeveCol;
       c.lineWidth = 3.6;
       c.lineCap = 'round';
       c.beginPath();
-      // Left support arm
-      c.moveTo(0, -8.5);
-      c.lineTo(8.5, type === 'mortar' ? -5.5 : -2.2);
-      // Right trigger arm
-      c.moveTo(0, 8.5);
-      c.lineTo(6.5, type === 'mortar' ? 5.5 : 3.2);
+      if (type === 'grenade') {
+        // Left balancing arm forward, right throwing arm swings forward with recoilPx
+        const swing = recoilPx * 2.4;
+        c.moveTo(0, -8.5);
+        c.lineTo(8.5, -6.2);
+        c.moveTo(0, 8.5);
+        c.lineTo(3 + swing, 10.5 - swing * 0.45);
+      } else if (type === 'missile') {
+        // Both hands bracing shoulder-mounted launcher over right shoulder
+        c.moveTo(0, -8.5);
+        c.lineTo(8, 2.5);
+        c.moveTo(0, 8.5);
+        c.lineTo(9.5, 7.5);
+      } else {
+        // Left support arm
+        c.moveTo(0, -8.5);
+        c.lineTo(8.5, type === 'mortar' ? -5.5 : -2.2);
+        // Right trigger arm
+        c.moveTo(0, 8.5);
+        c.lineTo(6.5, type === 'mortar' ? 5.5 : 3.2);
+      }
       c.stroke();
 
       // Weapon held in hands
@@ -2535,7 +2800,6 @@
         muzzleX = tier === 2 ? 23 : 21;
         muzzleY = 1.2;
         if (tier === 2) {
-          // Rotary Vulcan Minigun
           c.fillStyle = '#334155';
           c.fillRect(3, -3.5, 10, 8);
           c.fillStyle = '#94a3b8';
@@ -2545,7 +2809,6 @@
           c.fillStyle = '#f59e0b';
           c.fillRect(17, -3.4, 2.2, 9.2);
         } else if (tier === 1) {
-          // Heavy SAW LMG with twin drum + bipod
           c.fillStyle = '#1e293b';
           c.fillRect(3, -2, 11, 5.8);
           c.fillStyle = '#f59e0b';
@@ -2555,7 +2818,6 @@
           c.fillStyle = '#475569';
           c.fillRect(19, -1.5, 3, 4.4);
         } else {
-          // Tactical Assault Rifle
           c.fillStyle = '#1e293b';
           c.fillRect(3, -1.2, 11, 4.2);
           c.fillStyle = '#94a3b8';
@@ -2566,14 +2828,12 @@
       } else if (type === 'shotgun') {
         muzzleX = 20;
         muzzleY = 1.0;
-        // Heavy pump / auto-shotgun / Dragon's Breath scattergun
         c.fillStyle = '#78350f';
         c.fillRect(2, -1.4, 6, 4.2);
         c.fillStyle = '#334155';
         c.fillRect(7, -2.4, 8, 6.2);
         c.fillStyle = tier === 2 ? '#f97316' : '#cbd5e1';
         c.fillRect(14, -2.0, 6.5, 5.2);
-        // Wide muzzle choke
         c.fillStyle = '#0f172a';
         c.fillRect(18.5, -2.8, 2.5, 6.8);
         if (tier >= 1) {
@@ -2585,50 +2845,51 @@
       } else if (type === 'sniper') {
         muzzleX = tier === 2 ? 27 : 25;
         muzzleY = 0.8;
-        // Long precision rifle + scope + muzzle brake
         c.fillStyle = '#1f2937';
         c.fillRect(2, -1.5, 11, 4.2);
         c.fillStyle = '#cbd5e1';
         c.fillRect(12, -0.6, tier === 2 ? 15 : 13, 2.4);
-        // Optic scope
         c.fillStyle = '#0f172a';
         c.fillRect(6, -3.2, 7.5, 2.4);
         c.fillStyle = '#ef4444';
         c.fillRect(12.2, -2.9, 1.5, 1.8);
         if (tier === 2) {
-          // .50 cal heavy muzzle brake
           c.fillStyle = '#475569';
           c.fillRect(24.5, -2.2, 3.5, 5.6);
         }
-      } else if (type === 'cryo') {
-        muzzleX = 20;
+      } else if (type === 'foam') {
+        muzzleX = 21;
         muzzleY = 0.5;
-        // Frost-nozzle cryo emitter gun
-        c.fillStyle = '#0c4a6e';
-        drawRoundedRect(c, 3, -3.5, 11, 7.5, 2);
+        // Pressurized foam sprayer wand + wide bubbly foam nozzle
+        c.fillStyle = '#134e4a';
+        drawRoundedRect(c, 3, -3.2, 11, 6.8, 2);
         c.fill();
-        c.fillStyle = '#38bdf8';
-        c.fillRect(6, -2.2, 6, 4.8);
-        // Flared emitter dish
-        c.fillStyle = '#bae6fd';
+        c.fillStyle = '#2dd4bf';
+        c.fillRect(6, -2.0, 6, 4.4);
+        // Wide white-tipped foam diffuser cone
+        c.fillStyle = '#cbd5e1';
         c.beginPath();
-        c.moveTo(13, -3);
-        c.lineTo(19.5, -5.2);
-        c.lineTo(19.5, 5.8);
-        c.lineTo(13, 3.5);
+        c.moveTo(13, -2.6);
+        c.lineTo(19.8, -5.0);
+        c.lineTo(19.8, 5.5);
+        c.lineTo(13, 3.2);
         c.closePath();
+        c.fill();
+        // Little foam froth blob at nozzle tip
+        c.fillStyle = '#f8fafc';
+        c.beginPath();
+        c.arc(20.2, -1.5, 2.1, 0, Math.PI * 2);
+        c.arc(20.2, 2.0, 1.8, 0, Math.PI * 2);
         c.fill();
       } else if (type === 'mortar') {
         muzzleX = 19;
         muzzleY = 0;
-        // Heavy mortar / grenade launcher tube braced in front of survivor
         c.fillStyle = '#475569';
         drawRoundedRect(c, 4, -5.2, 14, 10.4, 3);
         c.fill();
         c.strokeStyle = '#94a3b8';
         c.lineWidth = 1;
         c.stroke();
-        // Dark mortar bore
         c.fillStyle = '#020617';
         c.beginPath();
         c.arc(15.5, 0, 3.8, 0, Math.PI * 2);
@@ -2637,23 +2898,85 @@
         c.lineWidth = 1.4;
         c.stroke();
         if (tier === 2) {
-          // Twin Hellfire rail trim
           c.fillStyle = '#a3e635';
           c.fillRect(6, -6.2, 7, 1.8);
           c.fillRect(6, 4.4, 7, 1.8);
+        }
+      } else if (type === 'grenade') {
+        // Live frag grenade held in right throwing hand (flies out during throw!)
+        const swing = recoilPx * 2.4;
+        if (recoilPx < 1.2) {
+          const gx = 4.2 + swing;
+          const gy = 11.2 - swing * 0.45;
+          c.fillStyle = tier === 2 ? '#ea580c' : (tier === 1 ? '#dc2626' : '#4d7c0f');
+          c.beginPath();
+          c.arc(gx, gy, 3.4, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = '#fef08a';
+          c.lineWidth = 1;
+          c.stroke();
+        }
+      } else if (type === 'missile') {
+        muzzleX = 23;
+        muzzleY = 6.2;
+        // Shoulder-mounted rocket / Javelin / Hydra launcher over right shoulder
+        // Rear backblast exhaust bell
+        c.fillStyle = '#334155';
+        c.beginPath();
+        c.moveTo(-14, 4.5);
+        c.lineTo(-17.5, 2.2);
+        c.lineTo(-17.5, 10.2);
+        c.lineTo(-14, 7.8);
+        c.closePath();
+        c.fill();
+        // Main launcher tube
+        c.fillStyle = tier === 2 ? '#3b0764' : '#475569';
+        drawRoundedRect(c, -14, 2.4, 34, tier === 2 ? 8.2 : 6.8, 2);
+        c.fill();
+        c.strokeStyle = '#c084fc';
+        c.lineWidth = 1;
+        c.stroke();
+        // Targeting optic pod + protruding missile nosecone
+        c.fillStyle = '#0f172a';
+        c.fillRect(6, 0.8, 7, 2.4);
+        c.fillStyle = '#c084fc';
+        c.beginPath();
+        c.moveTo(20, 3.4);
+        c.lineTo(25, 5.8);
+        c.lineTo(20, 8.2);
+        c.closePath();
+        c.fill();
+        if (tier === 2) {
+          // Twin Hydra warhead nosecone
+          c.fillStyle = '#e879f9';
+          c.beginPath();
+          c.moveTo(20, 7.5);
+          c.lineTo(24.5, 9.2);
+          c.lineTo(20, 10.8);
+          c.closePath();
+          c.fill();
         }
       }
 
       // Gloved hands gripping weapon
       c.fillStyle = gloveColor;
       c.beginPath();
-      c.arc(9, type === 'mortar' ? -5 : -1.8, 2.3, 0, Math.PI * 2);
-      c.arc(6.5, type === 'mortar' ? 5 : 3.2, 2.3, 0, Math.PI * 2);
+      if (type === 'grenade') {
+        const swing = recoilPx * 2.4;
+        c.arc(8.5, -6.2, 2.2, 0, Math.PI * 2);
+        c.arc(3 + swing, 10.5 - swing * 0.45, 2.2, 0, Math.PI * 2);
+      } else if (type === 'missile') {
+        c.arc(8, 2.5, 2.2, 0, Math.PI * 2);
+        c.arc(9.5, 7.5, 2.2, 0, Math.PI * 2);
+      } else {
+        c.arc(9, type === 'mortar' ? -5 : -1.8, 2.3, 0, Math.PI * 2);
+        c.arc(6.5, type === 'mortar' ? 5 : 3.2, 2.3, 0, Math.PI * 2);
+      }
       c.fill();
 
-      // Muzzle flash at exact barrel tip
-      if (muzzleFlash > 0) {
-        c.fillStyle = type === 'cryo' ? '#7dd3fc' : (type === 'mortar' ? '#bef264' : '#fef08a');
+      // Muzzle flash at exact barrel tip (no muzzle flash for thrown grenade)
+      if (muzzleFlash > 0 && type !== 'grenade') {
+        c.fillStyle = type === 'foam' ? '#f8fafc' : (type === 'mortar' ? '#bef264' : (type === 'missile' ? '#e879f9' : '#fef08a'));
         c.beginPath();
         c.moveTo(muzzleX, muzzleY);
         c.lineTo(muzzleX + 11, muzzleY - 5.5);
@@ -2668,14 +2991,12 @@
       const hx = -0.5 + bob * 0.3;
       const hy = 0;
 
-      // Neck/face peek at front edge
       c.fillStyle = skinColor;
       c.beginPath();
       c.arc(hx + 2.2, hy, 5.2, -1.1, 1.1);
       c.fill();
 
       if (type === 'mg') {
-        // Combat helmet + tactical goggles strap + headlamp
         c.fillStyle = tier === 2 ? '#1e293b' : '#3f4f3c';
         c.beginPath();
         c.arc(hx, hy, 6.4, 0, Math.PI * 2);
@@ -2683,21 +3004,17 @@
         c.strokeStyle = '#0f172a';
         c.lineWidth = 1.1;
         c.stroke();
-        // Goggle/visor band
         c.fillStyle = tier === 2 ? '#fbbf24' : '#f59e0b';
         c.fillRect(hx + 2.2, hy - 4.4, 2.8, 8.8);
-        // Tiny glowing headlamp dot on front of helmet
         c.fillStyle = '#fef08a';
         c.beginPath();
         c.arc(hx + 5.4, hy, 1.5, 0, Math.PI * 2);
         c.fill();
       } else if (type === 'shotgun') {
-        // Breacher cap / riot helmet with blast visor
         c.fillStyle = tier === 0 ? '#7c2d12' : '#1e293b';
         c.beginPath();
         c.arc(hx, hy, 6.4, 0, Math.PI * 2);
         c.fill();
-        // Visor / brim
         c.fillStyle = tier === 2 ? '#fb923c' : (tier === 1 ? '#94a3b8' : '#431407');
         c.beginPath();
         c.arc(hx + 1.5, hy, 6.1, -0.95, 0.95);
@@ -2710,7 +3027,6 @@
           c.stroke();
         }
       } else if (type === 'sniper') {
-        // Camo recon hood + glowing red NVG optics
         c.fillStyle = '#2d4232';
         c.beginPath();
         c.arc(hx - 0.5, hy, 6.6, 0, Math.PI * 2);
@@ -2718,42 +3034,70 @@
         c.strokeStyle = '#142017';
         c.lineWidth = 1.1;
         c.stroke();
-        // Dual red recon NVG lenses
         c.fillStyle = '#ef4444';
         c.beginPath();
         c.arc(hx + 4.4, hy - 2.1, 1.6, 0, Math.PI * 2);
         c.arc(hx + 4.4, hy + 2.1, 1.6, 0, Math.PI * 2);
         c.fill();
-      } else if (type === 'cryo') {
-        // White hazmat hood + bright cyan respirator faceplate
-        c.fillStyle = '#f1f5f9';
+      } else if (type === 'foam') {
+        // Safety-yellow industrial hood + teal respirator mask
+        c.fillStyle = '#facc15';
         c.beginPath();
         c.arc(hx, hy, 6.5, 0, Math.PI * 2);
         c.fill();
-        c.strokeStyle = '#64748b';
+        c.strokeStyle = '#854d0e';
         c.lineWidth = 1;
         c.stroke();
-        c.fillStyle = '#38bdf8';
+        c.fillStyle = '#0f766e';
         c.beginPath();
         c.arc(hx + 2.2, hy, 4.6, -0.95, 0.95);
         c.fill();
-        c.fillStyle = '#e0f2fe';
-        c.fillRect(hx + 4.2, hy - 2.2, 1.4, 4.4);
+        c.fillStyle = '#99f6e4';
+        c.fillRect(hx + 4.1, hy - 2.4, 1.6, 4.8);
       } else if (type === 'mortar') {
-        // Demo blast helmet with lime hazard stripe + earmuffs
         c.fillStyle = '#1e293b';
-        c.fillRect(hx - 2.5, hy - 7.6, 4.5, 15.2); // hearing protection earmuffs
+        c.fillRect(hx - 2.5, hy - 7.6, 4.5, 15.2);
         c.fillStyle = '#4d5d42';
         c.beginPath();
         c.arc(hx, hy, 6.4, 0, Math.PI * 2);
         c.fill();
-        // Lime tactical stripe across helmet
         c.fillStyle = '#a3e635';
         c.fillRect(hx - 4.5, hy - 1.4, 9.5, 2.8);
         c.fillStyle = '#fef08a';
         c.beginPath();
         c.arc(hx + 5.2, hy, 1.4, 0, Math.PI * 2);
         c.fill();
+      } else if (type === 'grenade') {
+        // Olive field cap / Mk III blast helmet with bright orange tactical band
+        c.fillStyle = tier === 2 ? '#292524' : '#3f6212';
+        c.beginPath();
+        c.arc(hx, hy, 6.3, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#0f172a';
+        c.lineWidth = 1;
+        c.stroke();
+        // Orange tactical bandanna / visor stripe
+        c.fillStyle = '#f97316';
+        c.fillRect(hx + 1.4, hy - 4.5, 2.6, 9);
+        // Cap brim
+        c.fillStyle = '#1a2e05';
+        c.beginPath();
+        c.arc(hx + 2.2, hy, 5.2, -0.7, 0.7);
+        c.fill();
+      } else if (type === 'missile') {
+        // Spec-ops helmet + comm earpieces + glowing violet targeting monocle
+        c.fillStyle = '#1e1b4b';
+        c.fillRect(hx - 2, hy - 7.4, 4, 14.8);
+        c.fillStyle = '#312e81';
+        c.beginPath();
+        c.arc(hx, hy, 6.5, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#a855f7';
+        c.lineWidth = 1.1;
+        c.stroke();
+        // Glowing HUD lock-on visor
+        c.fillStyle = '#e879f9';
+        c.fillRect(hx + 2.5, hy - 3.8, 2.8, 7.6);
       }
 
       c.restore();
@@ -2883,7 +3227,20 @@
       ctx.arc(3, 0, z.radius * 0.56, 0, Math.PI * 2);
       ctx.fill();
 
-      if (z.freezeTimer > 0 || z.slowTimer > 0) {
+      if (z.foamTimer > 0) {
+        // Sticky white/mint foam blobs clinging to slowed zombie
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
+        ctx.beginPath();
+        ctx.arc(-2, -z.radius * 0.52, 3.0, 0, Math.PI * 2);
+        ctx.arc(1, z.radius * 0.5, 2.7, 0, Math.PI * 2);
+        ctx.arc(-4, 1, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(45, 212, 191, 0.8)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, z.radius + 2.2, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (z.freezeTimer > 0 || z.slowTimer > 0) {
         ctx.strokeStyle = z.freezeTimer > 0 ? '#e0f2fe' : 'rgba(56, 189, 248, 0.7)';
         ctx.lineWidth = z.freezeTimer > 0 ? 2.4 : 1.4;
         ctx.beginPath();
@@ -2964,6 +3321,69 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y - p.arcZ, 2, 0, Math.PI * 2);
         ctx.fill();
+      } else if (p.kind === 'grenade') {
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.isCluster ? 2.8 : 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        // Spinning frag grenade body
+        ctx.translate(p.x, p.y - (p.arcZ || 0));
+        ctx.rotate(p.spin || 0);
+        ctx.fillStyle = p.burn > 0 ? '#ea580c' : '#4d7c0f';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.isCluster ? 3.2 : 4.2, p.isCluster ? 2.5 : 3.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1a2e05';
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+        // Glowing fuse spark
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(3.2, -1.2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === 'missile') {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        // Rocket thruster exhaust flame
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.moveTo(-6, -2.5);
+        ctx.lineTo(-13 - Math.random() * 4, 0);
+        ctx.lineTo(-6, 2.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(-6, -1.3);
+        ctx.lineTo(-10, 0);
+        ctx.lineTo(-6, 1.3);
+        ctx.closePath();
+        ctx.fill();
+        // Missile fuselage + fins + violet warhead nose
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(-6, -2, 10, 4);
+        ctx.fillStyle = '#c084fc';
+        ctx.beginPath();
+        ctx.moveTo(4, -2.2);
+        ctx.lineTo(9.5, 0);
+        ctx.lineTo(4, 2.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(-6.5, -3.5, 3, 7);
+      } else if (p.kind === 'foam') {
+        // Bubbly polymer foam glob cluster
+        ctx.fillStyle = '#99f6e4';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(p.x - 1.8, p.y - 1.4, 2.8, 0, Math.PI * 2);
+        ctx.arc(p.x + 2.0, p.y + 1.2, 2.4, 0, Math.PI * 2);
+        ctx.arc(p.x + 1.2, p.y - 1.8, 1.9, 0, Math.PI * 2);
+        ctx.fill();
       } else if (p.kind === 'bullet' || p.kind === 'pellet') {
         ctx.strokeStyle = p.color;
         ctx.lineWidth = p.kind === 'bullet' ? 2.2 : 1.6;
@@ -2974,7 +3394,7 @@
       } else {
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.kind === 'cryo' ? 4.2 : 3.6, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -3132,14 +3552,16 @@
           <circle cx="8.8" cy="12" r="4.3" fill="#2d4232" stroke="#142017" stroke-width="0.9"/>
           <circle cx="11.6" cy="10.6" r="1.1" fill="${col}"/>
           <circle cx="11.6" cy="13.4" r="1.1" fill="${col}"/>`,
-        cryo: `
-          <rect x="2.5" y="6.8" width="4.2" height="4.5" rx="1.5" fill="#0369a1"/>
-          <rect x="2.5" y="12.7" width="4.2" height="4.5" rx="1.5" fill="#0369a1"/>
-          <ellipse cx="9" cy="12" rx="4.5" ry="6.4" fill="#dbeafe"/>
-          <path d="M9.5 6.8L14.5 10M9.5 17.2L14 14.2" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M12.5 9.5h5l3.5-2v9l-3.5-2h-5z" fill="${col}"/>
-          <circle cx="9.2" cy="12" r="4.3" fill="#f1f5f9" stroke="#64748b" stroke-width="0.8"/>
-          <path d="M10.5 8.8a3.4 3.4 0 0 1 0 6.4z" fill="${col}"/>`,
+        foam: `
+          <rect x="2.5" y="6.8" width="4.2" height="4.5" rx="1.5" fill="#0f766e"/>
+          <rect x="2.5" y="12.7" width="4.2" height="4.5" rx="1.5" fill="#0f766e"/>
+          <ellipse cx="9" cy="12" rx="4.5" ry="6.4" fill="#ca8a04"/>
+          <path d="M9.5 6.8L14.5 10M9.5 17.2L14 14.2" stroke="#eab308" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M12.5 9.8h4.8l3.2-2.2v8.8l-3.2-2.2h-4.8z" fill="#cbd5e1"/>
+          <circle cx="20.6" cy="10.4" r="1.7" fill="#f8fafc"/>
+          <circle cx="20.6" cy="13.6" r="1.5" fill="#99f6e4"/>
+          <circle cx="9.2" cy="12" r="4.3" fill="#facc15" stroke="#854d0e" stroke-width="0.8"/>
+          <path d="M10.5 8.8a3.4 3.4 0 0 1 0 6.4z" fill="#0f766e"/>`,
         mortar: `
           <rect x="2.4" y="6.5" width="4.5" height="11" rx="1.6" fill="#364631"/>
           <ellipse cx="9" cy="12" rx="4.6" ry="6.6" fill="#3f4f38"/>
@@ -3147,7 +3569,22 @@
           <rect x="12.5" y="8.2" width="8.5" height="7.6" rx="2.4" fill="#64748b"/>
           <circle cx="19" cy="12" r="2.6" fill="#020617" stroke="${col}" stroke-width="1.3"/>
           <circle cx="9" cy="12" r="4.2" fill="#4d5d42" stroke="#0f172a" stroke-width="0.9"/>
-          <rect x="6.5" y="11" width="5.5" height="2" fill="${col}"/>`
+          <rect x="6.5" y="11" width="5.5" height="2" fill="${col}"/>`,
+        grenade: `
+          <rect x="2.6" y="7" width="4" height="10" rx="1.5" fill="#4d5d42"/>
+          <ellipse cx="9" cy="12" rx="4.5" ry="6.4" fill="#5c4b37"/>
+          <path d="M9.5 6.8L15 8M9.5 17.2L15.5 16.5" stroke="#293548" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="18.2" cy="15.8" r="3.1" fill="#4d7c0f" stroke="#fef08a" stroke-width="1"/>
+          <circle cx="20.4" cy="14" r="1.2" fill="#fde047"/>
+          <circle cx="9.2" cy="12" r="4.2" fill="#3f6212" stroke="#0f172a" stroke-width="0.9"/>
+          <rect x="10.2" y="9" width="2.1" height="6" rx="0.7" fill="${col}"/>`,
+        missile: `
+          <rect x="2.4" y="6.8" width="4.4" height="10.4" rx="1.5" fill="#2e2640" stroke="${col}" stroke-width="0.7"/>
+          <ellipse cx="9" cy="12" rx="4.6" ry="6.6" fill="#2e2640"/>
+          <rect x="4" y="13.4" width="14.5" height="4.4" rx="1.2" fill="#475569" stroke="${col}" stroke-width="0.8"/>
+          <path d="M18.5 13.6L22.5 15.6L18.5 17.6z" fill="${col}"/>
+          <circle cx="9.2" cy="11.5" r="4.2" fill="#312e81" stroke="#a855f7" stroke-width="0.9"/>
+          <rect x="10.6" y="8.9" width="2.1" height="5.2" rx="0.7" fill="#e879f9"/>`
       };
       return `<svg class="svg-icon" viewBox="0 0 24 24" fill="none">${paths[typeId]}</svg>`;
     }
@@ -3696,15 +4133,18 @@
         state.armedAbility = null;
         setTowerBubbleOpen(!state.towerBubbleOpen);
         updateAbilityUI();
-      } else if (k >= '1' && k <= '5') {
+      } else if (k >= '1' && k <= '7') {
         const ids = Object.keys(TOWER_DEFS);
-        state.armedAbility = null;
-        state.selectedBuild = ids[Number(k) - 1];
-        state.selectedTower = null;
-        closeBubbles();
-        updateDockUI();
-        updateAbilityUI();
-        updateInspector();
+        const pick = ids[Number(k) - 1];
+        if (pick) {
+          state.armedAbility = null;
+          state.selectedBuild = pick;
+          state.selectedTower = null;
+          closeBubbles();
+          updateDockUI();
+          updateAbilityUI();
+          updateInspector();
+        }
       } else if (k === 'q') { closeBubbles(); activateAbility('flare'); }
       else if (k === 'w') { closeBubbles(); activateAbility('cryo'); }
       else if (k === 'e') { closeBubbles(); activateAbility('overdrive'); }

@@ -587,7 +587,7 @@ canvas#gameCanvas {
   position: absolute;
   bottom: calc(100% + 10px);
   left: 0;
-  width: min(440px, calc(100vw - 32px));
+  width: min(580px, calc(100vw - 24px));
   padding: 10px;
   border-radius: 16px;
   background: linear-gradient(180deg, rgba(16, 23, 35, 0.98) 0%, rgba(9, 14, 22, 0.99) 100%);
@@ -637,11 +637,17 @@ canvas#gameCanvas {
 
 .tower-dock {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
 }
 
-@media (max-width: 390px) {
+@media (max-width: 560px) {
+  .tower-dock {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 340px) {
   .tower-dock {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -649,8 +655,8 @@ canvas#gameCanvas {
 
 .tower-card {
   position: relative;
-  min-height: 70px;
-  padding: 7px 4px;
+  min-height: 68px;
+  padding: 6px 3px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -699,10 +705,10 @@ canvas#gameCanvas {
 }
 
 .tile-bubble-item {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 999px;
-  padding: 4px;
+  padding: 3px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -745,11 +751,11 @@ canvas#gameCanvas {
   justify-content: center;
 }
 
-@media (max-width: 400px) {
+@media (max-width: 520px) {
   .tile-bubble {
-    border-radius: 16px;
+    border-radius: 18px;
     flex-wrap: wrap;
-    max-width: 224px;
+    max-width: min(232px, calc(100vw - 24px));
     justify-content: center;
   }
   .tile-bubble-item {
