@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Blackout Perimeter — Mobile Zombie Tower Defense</title>
-  <meta name="description" content="Mobile-first tactical night-outpost zombie tower defense game with searchlight turrets, upgrades, flares, cryo bombs, and airstrikes." />
+  <title>Blackout Perimeter — Zombie Tower Defense</title>
+  <meta name="description" content="Tactical night-outpost zombie tower defense game for PC and mobile with searchlight turrets, upgrades, flares, cryo bombs, and airstrikes." />
   <meta name="theme-color" content="#070b10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=1.4.0" />
+  <link rel="stylesheet" href="./styles.css?v=1.4.1" />
 </head>
 <body>
   <div class="app-shell">
@@ -21,20 +21,26 @@
       <button id="btnRefreshApp" type="button">Refresh</button>
     </div>
 
-    <!-- COMPACT SINGLE-ROW MOBILE TOP HUD -->
+    <!-- RESPONSIVE SINGLE-ROW TOP HUD (PC + MOBILE) -->
     <header class="tactical-panel hud-header">
-      <div class="metrics-row">
-        <div class="metric-pill" title="Salvage Credits">
-          <span style="color:#f59e0b;font-weight:900;">$</span>
-          <span id="hudMoney" class="mono-num metric-money">185</span>
+      <div class="hud-left-group">
+        <div class="brand-badge desktop-only" aria-hidden="true">
+          <span class="brand-dot"></span>
+          <span class="brand-title">BLACKOUT PERIMETER</span>
         </div>
-        <div class="metric-pill" title="Bunker Integrity">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="#fb7185" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
-          <span id="hudHp" class="mono-num metric-hp">18/18</span>
-        </div>
-        <div class="metric-pill" title="Current Wave">
-          <span class="metric-label">W</span>
-          <span id="hudWave" class="mono-num metric-wave">0/15</span>
+        <div class="metrics-row">
+          <div class="metric-pill" title="Salvage Credits">
+            <span style="color:#f59e0b;font-weight:900;">$</span>
+            <span id="hudMoney" class="mono-num metric-money">185</span>
+          </div>
+          <div class="metric-pill" title="Bunker Integrity">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="#fb7185" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+            <span id="hudHp" class="mono-num metric-hp">18/18</span>
+          </div>
+          <div class="metric-pill" title="Current Wave">
+            <span class="metric-label">W</span>
+            <span id="hudWave" class="mono-num metric-wave">0/15</span>
+          </div>
         </div>
       </div>
 
@@ -59,9 +65,9 @@
       </div>
     </header>
 
-    <!-- MAIN PORTRAIT BATTLEFIELD STAGE -->
+    <!-- MAIN BATTLEFIELD STAGE (20x12 LANDSCAPE) -->
     <main class="stage-wrap">
-      <canvas id="gameCanvas" width="480" height="720"></canvas>
+      <canvas id="gameCanvas" width="960" height="576"></canvas>
 
       <!-- LIVE WEATHER CHIP -->
       <div id="hudWeather" class="weather-chip weather-clear">Clear Night</div>
@@ -223,7 +229,7 @@
         </div>
       </div>
 
-      <div class="title-version mono-num">v1.4.0 • MOBILE EDITION</div>
+      <div class="title-version mono-num">v1.4.1 • PC &amp; MOBILE</div>
     </div>
   </div>
 
@@ -244,13 +250,13 @@
       <div class="map-grid">
         <button id="pickMap0" class="tactical-btn selected map-card" type="button">
           <div class="map-preview-frame">
-            <canvas id="previewMap0" class="map-preview-canvas" width="140" height="210"></canvas>
+            <canvas id="previewMap0" class="map-preview-canvas" width="240" height="144"></canvas>
           </div>
           <div class="map-card-top">
             <span class="map-card-title">Checkpoint Nine</span>
-            <span class="map-card-tag" style="color:#f59e0b;">Highway Descent</span>
+            <span class="map-card-tag" style="color:#f59e0b;">Highway Loop</span>
           </div>
-          <p class="map-card-desc">Wide central pockets for overlapping searchlight kill zones.</p>
+          <p class="map-card-desc">Classic winding highway with wide central pockets for overlapping searchlight kill zones.</p>
           <div class="map-card-record mono-num">
             <span id="recMap0">No record yet</span>
             <span id="winMap0" style="color:#fcd34d;"></span>
@@ -259,13 +265,13 @@
 
         <button id="pickMap1" class="tactical-btn map-card" type="button">
           <div class="map-preview-frame">
-            <canvas id="previewMap1" class="map-preview-canvas" width="140" height="210"></canvas>
+            <canvas id="previewMap1" class="map-preview-canvas" width="240" height="144"></canvas>
           </div>
           <div class="map-card-top">
-            <span class="map-card-title">Dockyard Pier</span>
-            <span class="map-card-tag" style="color:#38bdf8;">Switchback</span>
+            <span class="map-card-title">Dockyard Switchback</span>
+            <span class="map-card-tag" style="color:#38bdf8;">Long Corridor</span>
           </div>
-          <p class="map-card-desc">Tight vertical switchbacks built for cryo, shotguns, and mortars.</p>
+          <p class="map-card-desc">Tight horizontal switchbacks ideal for cryo slowdown, shotguns, and mortar splash.</p>
           <div class="map-card-record mono-num">
             <span id="recMap1">No record yet</span>
             <span id="winMap1" style="color:#fcd34d;"></span>
@@ -324,7 +330,7 @@
     // =========================================================================
     // VERSIONING, SAFE LOCAL SAVE MIGRATION, HAPTICS & LIVE UPDATE CHECKER
     // =========================================================================
-    const APP_VERSION = '1.4.0';
+    const APP_VERSION = '1.4.1';
     const SAVE_KEY = 'blackout_perimeter_v1';
     const SAVE_SCHEMA = 2;
 
@@ -430,54 +436,55 @@
     });
 
     // =========================================================================
-    // PORTRAIT MOBILE GRID CONSTANTS (10 x 15 = 480 x 720, 2:3 ASPECT)
+    // BATTLEFIELD GRID CONSTANTS (20 x 12 = 960 x 576, 5:3 LANDSCAPE)
     // =========================================================================
-    const COLS = 10;
-    const ROWS = 15;
+    const COLS = 20;
+    const ROWS = 12;
     const TILE = 48;
-    const W = COLS * TILE; // 480
-    const H = ROWS * TILE; // 720
+    const W = COLS * TILE; // 960
+    const H = ROWS * TILE; // 576
 
     const MAPS = [
       {
         id: 'checkpoint',
         name: 'Checkpoint Nine',
         waypoints: [
-          [1, -0.6], [1, 2], [8, 2], [8, 6], [2, 6], [2, 10], [8, 10], [8, 13.3]
+          [-0.8, 2], [4, 2], [4, 9], [9, 9], [9, 3], [14, 3], [14, 8], [18.3, 8]
         ],
-        bunker: { col: 8, row: 13 },
+        bunker: { col: 18, row: 8 },
         lamps: [
-          { x: 1.4 * TILE, y: 2.6 * TILE },
-          { x: 8.6 * TILE, y: 5.5 * TILE },
-          { x: 1.4 * TILE, y: 9.6 * TILE },
-          { x: 7.4 * TILE, y: 10.6 * TILE }
+          { x: 4.5 * TILE, y: 1.4 * TILE },
+          { x: 3.3 * TILE, y: 9.6 * TILE },
+          { x: 9.5 * TILE, y: 2.3 * TILE },
+          { x: 14.6 * TILE, y: 8.7 * TILE }
         ],
         props: [
-          { col: 4, row: 4, type: 'truck' },
-          { col: 5, row: 8, type: 'barricade' },
-          { col: 0, row: 8, type: 'crate' },
-          { col: 9, row: 3, type: 'radar' },
-          { col: 4, row: 12, type: 'crate' }
+          { col: 1, row: 5, type: 'truck' },
+          { col: 6, row: 5, type: 'crate' },
+          { col: 11, row: 6, type: 'barricade' },
+          { col: 16, row: 2, type: 'radar' },
+          { col: 12, row: 10, type: 'truck' }
         ]
       },
       {
         id: 'dockyard',
-        name: 'Dockyard Pier',
+        name: 'Dockyard Switchback',
         waypoints: [
-          [8, -0.6], [8, 1], [1, 1], [1, 4], [8, 4], [8, 7], [1, 7], [1, 10], [7, 10], [7, 13.3]
+          [-0.8, 1], [16, 1], [16, 4], [3, 4], [3, 7], [15, 7], [15, 10], [18.3, 10]
         ],
-        bunker: { col: 7, row: 13 },
+        bunker: { col: 18, row: 10 },
         lamps: [
-          { x: 8.6 * TILE, y: 1.5 * TILE },
-          { x: 1.4 * TILE, y: 4.5 * TILE },
-          { x: 8.6 * TILE, y: 7.5 * TILE },
-          { x: 1.4 * TILE, y: 10.5 * TILE }
+          { x: 16.7 * TILE, y: 1.5 * TILE },
+          { x: 2.3 * TILE, y: 4.5 * TILE },
+          { x: 15.7 * TILE, y: 7.5 * TILE },
+          { x: 9.5 * TILE, y: 5.5 * TILE }
         ],
         props: [
-          { col: 0, row: 2, type: 'crate' },
-          { col: 9, row: 5, type: 'radar' },
-          { col: 0, row: 8, type: 'truck' },
-          { col: 4, row: 12, type: 'barricade' }
+          { col: 18, row: 2, type: 'crate' },
+          { col: 1, row: 6, type: 'truck' },
+          { col: 18, row: 6, type: 'radar' },
+          { col: 1, row: 10, type: 'crate' },
+          { col: 8, row: 9, type: 'barricade' }
         ]
       }
     ];
@@ -823,13 +830,13 @@
         }
       }
 
-      // Mark bunker pad (horizontal apron at bottom of map)
+      // Mark bunker pad (East bunker apron)
       const b = map.bunker;
-      for (let dr = 0; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = 0; dc <= 1; dc++) {
           const rr = b.row + dr, cc = b.col + dc;
           if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) {
-            if (dc === 0 || dr === 1) state.grid[rr][cc] = 'bunker';
+            if (dr === 0 || cc === b.col + 1) state.grid[rr][cc] = 'bunker';
           }
         }
       }
@@ -908,19 +915,19 @@
       tCtx.setLineDash([]);
       tCtx.restore();
 
-      // North entry chevrons pointing DOWNWARD
-      const entryX = state.pathPts[0].x;
+      // West entry chevrons pointing EAST
+      const entryY = state.pathPts[0].y;
       tCtx.save();
       tCtx.fillStyle = 'rgba(245, 158, 11, 0.62)';
       for (let i = 0; i < 3; i++) {
-        const cy = 10 + i * 11;
+        const cx = 10 + i * 11;
         tCtx.beginPath();
-        tCtx.moveTo(entryX - 11, cy);
-        tCtx.lineTo(entryX, cy + 7);
-        tCtx.lineTo(entryX + 11, cy);
-        tCtx.lineTo(entryX + 11, cy + 3);
-        tCtx.lineTo(entryX, cy + 10);
-        tCtx.lineTo(entryX - 11, cy + 3);
+        tCtx.moveTo(cx, entryY - 11);
+        tCtx.lineTo(cx + 7, entryY);
+        tCtx.lineTo(cx, entryY + 11);
+        tCtx.lineTo(cx + 3, entryY + 11);
+        tCtx.lineTo(cx + 10, entryY);
+        tCtx.lineTo(cx + 3, entryY - 11);
         tCtx.closePath();
         tCtx.fill();
       }
@@ -932,7 +939,7 @@
         tCtx.save();
         tCtx.translate(cx, cy);
         if (p.type === 'truck') {
-          tCtx.rotate(-0.2);
+          tCtx.rotate(-0.22);
           tCtx.fillStyle = 'rgba(0,0,0,0.45)';
           tCtx.fillRect(-17, -8, 36, 20);
           tCtx.fillStyle = '#3f493f';
@@ -985,38 +992,38 @@
         tCtx.restore();
       }
 
-      // Fortified Command Bunker facing NORTH (upward toward incoming horde)
+      // Fortified Command Bunker facing WEST (toward incoming horde)
       const bx = (map.bunker.col + 0.5) * TILE;
       const by = (map.bunker.row + 0.5) * TILE;
       tCtx.save();
       tCtx.translate(bx, by);
       tCtx.fillStyle = '#1e293b';
-      tCtx.fillRect(-38, -22, 76, 62);
+      tCtx.fillRect(-24, -36, 62, 72);
       tCtx.strokeStyle = '#64748b';
       tCtx.lineWidth = 2;
-      tCtx.strokeRect(-38, -22, 76, 62);
-      // North blast door
+      tCtx.strokeRect(-24, -36, 62, 72);
+      // West blast door
       tCtx.fillStyle = '#0f172a';
-      tCtx.fillRect(-18, -22, 36, 12);
+      tCtx.fillRect(-24, -18, 12, 36);
       tCtx.fillStyle = '#f59e0b';
-      tCtx.fillRect(-22, -22, 4, 6);
-      tCtx.fillRect(18, -22, 4, 6);
+      tCtx.fillRect(-24, -22, 6, 4);
+      tCtx.fillRect(-24, 18, 6, 4);
       // Armored roof
       tCtx.fillStyle = '#334155';
-      tCtx.fillRect(-30, -6, 60, 40);
+      tCtx.fillRect(-8, -28, 38, 56);
       tCtx.fillStyle = '#475569';
-      for (let rx = -24; rx <= 20; rx += 11) tCtx.fillRect(rx, -2, 5, 32);
+      for (let ry = -22; ry <= 18; ry += 10) tCtx.fillRect(-4, ry, 30, 5);
       // Command radar ring
       tCtx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
       tCtx.lineWidth = 2;
       tCtx.beginPath();
-      tCtx.arc(0, 14, 13, 0, Math.PI * 2);
+      tCtx.arc(11, 0, 13, 0, Math.PI * 2);
       tCtx.stroke();
       tCtx.restore();
     }
 
     function pointOnPath(dist) {
-      if (dist <= 0) return { x: state.pathPts[0].x, y: state.pathPts[0].y, angle: Math.PI * 0.5 };
+      if (dist <= 0) return { x: state.pathPts[0].x, y: state.pathPts[0].y, angle: 0 };
       if (dist >= state.totalPathLen) {
         const last = state.pathPts[state.pathPts.length - 1];
         const prev = state.pathPts[state.pathPts.length - 2];
@@ -2046,10 +2053,10 @@
         ctx.restore();
       }
 
-      // Animated Bunker Radar Dish (bottom bunker)
+      // Animated Bunker Radar Dish (East bunker)
       const map = MAPS[state.mapIdx];
-      const bx = (map.bunker.col + 0.5) * TILE;
-      const by = (map.bunker.row + 0.5) * TILE + 14;
+      const bx = (map.bunker.col + 0.5) * TILE + 11;
+      const by = (map.bunker.row + 0.5) * TILE;
       ctx.save();
       ctx.translate(bx, by);
       ctx.rotate(state.time * 1.4);
@@ -2253,11 +2260,11 @@
         lCtx.fill();
       };
 
-      // Bunker floodlight shining NORTH up the highway
+      // Bunker floodlight shining WEST down the highway
       const bx = (map.bunker.col + 0.5) * TILE;
       const by = (map.bunker.row + 0.5) * TILE;
-      cutCircle(bx, by, 130, 0.95);
-      cutCone(bx, by - 14, -Math.PI * 0.5, 225, 0.85, 0.95);
+      cutCircle(bx, by, 140, 0.95);
+      cutCone(bx - 16, by, Math.PI, 240, 0.85, 0.95);
 
       for (let i = 0; i < map.lamps.length; i++) {
         const l = map.lamps[i];
@@ -2265,8 +2272,8 @@
         cutCircle(l.x, l.y, 108 * flick, 0.88);
       }
 
-      // North entry gate glow
-      cutCircle(state.pathPts[0].x, 24, 72, 0.55);
+      // West entry gate glow
+      cutCircle(24, state.pathPts[0].y, 70, 0.55);
 
       for (const tw of state.towers) {
         cutCircle(tw.x, tw.y, 52, 0.78);
@@ -3459,17 +3466,17 @@
           c.fill();
         }
 
-        // North entry arrow pointing down
-        const ex = pts[0].x;
+        // West entry arrow pointing right
+        const ey = pts[0].y;
         c.fillStyle = '#f59e0b';
         c.beginPath();
-        c.moveTo(ex - 5, 4);
-        c.lineTo(ex, 11);
-        c.lineTo(ex + 5, 4);
+        c.moveTo(4, ey - 5);
+        c.lineTo(11, ey);
+        c.lineTo(4, ey + 5);
         c.closePath();
         c.fill();
 
-        // South Command Bunker
+        // East Command Bunker
         const bx = (map.bunker.col + 0.5) * TILE * sx;
         const by = (map.bunker.row + 0.5) * TILE * sy;
         const bg = c.createRadialGradient(bx, by, 2, bx, by, 22);
@@ -3483,8 +3490,8 @@
         c.fillStyle = '#0f172a';
         c.strokeStyle = '#38bdf8';
         c.lineWidth = 1.6;
-        c.fillRect(bx - 10, by - 7, 20, 14);
-        c.strokeRect(bx - 10, by - 7, 20, 14);
+        c.fillRect(bx - 7, by - 9, 14, 18);
+        c.strokeRect(bx - 7, by - 9, 14, 18);
       });
     }
 
