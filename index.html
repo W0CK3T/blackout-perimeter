@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Blackout Perimeter — Zombie Tower Defense</title>
-  <meta name="description" content="Tactical night-outpost zombie tower defense game for PC and mobile with searchlight turrets, upgrades, flares, cryo bombs, and airstrikes." />
+  <meta name="description" content="Tactical night-outpost zombie tower defense game for PC and mobile with armed survivor squads, upgrades, flares, cryo bombs, and airstrikes." />
   <meta name="theme-color" content="#070b10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=1.4.1" />
+  <link rel="stylesheet" href="./styles.css?v=1.5.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -102,12 +102,12 @@
         </div>
       </div>
 
-      <!-- FLOATING TURRETS BUBBLE & EXPANDABLE POPOVER -->
+      <!-- FLOATING SQUAD BUBBLE & EXPANDABLE POPOVER -->
       <div id="towerBubbleWrap" class="tower-bubble-wrap hidden">
-        <div id="towerBubbleMenu" class="tower-bubble-menu hidden" role="dialog" aria-label="Build Turrets">
+        <div id="towerBubbleMenu" class="tower-bubble-menu hidden" role="dialog" aria-label="Deploy Survivors">
           <div class="bubble-menu-head">
-            <span class="deck-label">Turrets</span>
-            <span id="buildHint" class="deck-hint">Tap a turret to place</span>
+            <span class="deck-label">Survivors</span>
+            <span id="buildHint" class="deck-hint">Tap a survivor to deploy</span>
             <div class="bubble-menu-actions">
               <button id="btnBubbleClear" class="bubble-clear-btn hidden" type="button">Clear</button>
               <button id="btnBubbleClose" class="tactical-btn" style="padding:3px 8px;font-size:11px;font-weight:800;" type="button" title="Close">✕</button>
@@ -116,18 +116,18 @@
           <div id="towerDock" class="tower-dock"></div>
         </div>
 
-        <button id="towerBubbleBtn" class="tower-bubble-btn" type="button" title="Open Turrets (B)" aria-expanded="false" aria-controls="towerBubbleMenu">
+        <button id="towerBubbleBtn" class="tower-bubble-btn" type="button" title="Open Squad (B)" aria-expanded="false" aria-controls="towerBubbleMenu">
           <span id="towerBubbleIcon"></span>
-          <span id="towerBubbleLabel" class="tower-bubble-label">Turrets</span>
+          <span id="towerBubbleLabel" class="tower-bubble-label">Squad</span>
           <span id="towerBubbleBadge" class="tower-bubble-badge mono-num">5</span>
         </button>
       </div>
 
       <!-- TAP-TILE QUICK-BUILD BUBBLE -->
-      <div id="tileBuildBubble" class="tile-bubble hidden" role="dialog" aria-label="Quick Build Turret"></div>
+      <div id="tileBuildBubble" class="tile-bubble hidden" role="dialog" aria-label="Quick Deploy Survivor"></div>
 
-      <!-- FLOATING BOTTOM-SHEET TOWER INSPECTOR (ZERO CANVAS JUMP) -->
-      <section id="inspectorBar" class="tactical-panel inspector-sheet hidden" aria-label="Selected Turret">
+      <!-- FLOATING BOTTOM-SHEET SURVIVOR INSPECTOR (ZERO CANVAS JUMP) -->
+      <section id="inspectorBar" class="tactical-panel inspector-sheet hidden" aria-label="Selected Survivor">
         <div class="insp-top">
           <div class="insp-left">
             <div id="inspIcon" class="insp-icon"></div>
@@ -193,7 +193,7 @@
         <div class="title-kicker">Quarantine Sector // Night Defense</div>
         <h1 class="title-heading">BLACKOUT<br/>PERIMETER</h1>
         <div class="title-divider"></div>
-        <p class="title-tagline">Sweep the darkened highway with searchlight turrets, expose shadow stalkers with flares, and hold the bunker until dawn.</p>
+        <p class="title-tagline">Deploy armed survivors along the darkened highway, expose shadow stalkers with flares, and hold the bunker until dawn.</p>
       </div>
 
       <div class="title-cta-wrap">
@@ -209,9 +209,9 @@
       </div>
 
       <div id="titleGuideBox" class="title-guide hidden">
-        <div><strong>Build:</strong> Tap any empty off-road tile for quick-build, or tap the glowing <strong>Turrets</strong> bubble.</div>
-        <div><strong>Upgrade:</strong> Tap any placed turret to switch targeting priority (First / Strong / Close / Fast) or upgrade to Mk III.</div>
-        <div><strong>Support:</strong> Use <strong>Flare</strong> to reveal fog Stalkers (+20% dmg), <strong>Cryo Bomb</strong>, <strong>Overdrive</strong>, and <strong>Airstrike</strong>.</div>
+        <div><strong>Deploy:</strong> Tap any empty off-road tile for quick-deploy, or tap the glowing <strong>Squad</strong> bubble.</div>
+        <div><strong>Upgrade:</strong> Tap any deployed survivor to switch targeting priority (First / Strong / Close / Fast) or upgrade to Mk III.</div>
+        <div><strong>Support:</strong> Use <strong>Flare</strong> to reveal fog Stalkers (+20% dmg), <strong>Cryo Bomb</strong>, <strong>Boost</strong>, and <strong>Airstrike</strong>.</div>
       </div>
 
       <div id="titleStatsRow" class="title-stats hidden">
@@ -229,7 +229,7 @@
         </div>
       </div>
 
-      <div class="title-version mono-num">v1.4.1 • PC &amp; MOBILE</div>
+      <div class="title-version mono-num">v1.5.0 • PC &amp; MOBILE</div>
     </div>
   </div>
 
@@ -330,7 +330,7 @@
     // =========================================================================
     // VERSIONING, SAFE LOCAL SAVE MIGRATION, HAPTICS & LIVE UPDATE CHECKER
     // =========================================================================
-    const APP_VERSION = '1.4.1';
+    const APP_VERSION = '1.5.0';
     const SAVE_KEY = 'blackout_perimeter_v1';
     const SAVE_SCHEMA = 2;
 
@@ -499,8 +499,8 @@
       mg: {
         id: 'mg',
         key: '1',
-        name: 'Sentry MG',
-        short: 'Sentry',
+        name: 'Rifleman',
+        short: 'Gunner',
         role: 'Rapid Fire',
         cost: 75,
         color: '#f59e0b',
@@ -508,16 +508,16 @@
         lightArc: 0.40,
         lightRangeMul: 1.12,
         tiers: [
-          { title: 'Sentry MG', dmg: 11, rof: 4.0, range: 150, pen: 0.0, splash: 0, slow: 0, desc: 'Fast golden tracers' },
-          { title: 'Twin-Link MG', dmg: 17, rof: 5.0, range: 165, pen: 0.15, splash: 0, slow: 0, upgradeCost: 110, desc: '+AP rounds & ROF' },
-          { title: 'Vulcan Minigun', dmg: 24, rof: 7.2, range: 185, pen: 0.25, splash: 0, slow: 0, upgradeCost: 210, desc: 'Blistering suppression' }
+          { title: 'Rifleman', dmg: 11, rof: 4.0, range: 150, pen: 0.0, splash: 0, slow: 0, desc: 'Fast golden tracers' },
+          { title: 'Heavy Gunner', dmg: 17, rof: 5.0, range: 165, pen: 0.15, splash: 0, slow: 0, upgradeCost: 110, desc: '+AP rounds & SAW LMG' },
+          { title: 'Vulcan Heavy', dmg: 24, rof: 7.2, range: 185, pen: 0.25, splash: 0, slow: 0, upgradeCost: 210, desc: 'Minigun suppression' }
         ]
       },
       shotgun: {
         id: 'shotgun',
         key: '2',
-        name: 'Scatter Bunker',
-        short: 'Shotgun',
+        name: 'Shotgunner',
+        short: 'Breacher',
         role: 'Crowd Control',
         cost: 105,
         color: '#fb923c',
@@ -525,15 +525,15 @@
         lightArc: 0.68,
         lightRangeMul: 1.16,
         tiers: [
-          { title: 'Scatter Bunker', dmg: 10, pellets: 6, rof: 1.05, range: 118, pen: 0.05, kb: 8, burn: 0, desc: '6-pellet stagger blast' },
-          { title: 'Riot Auto-Shotgun', dmg: 14, pellets: 7, rof: 1.30, range: 130, pen: 0.15, kb: 10, burn: 0, upgradeCost: 135, desc: '7 pellets + knockback' },
-          { title: "Dragon's Breath", dmg: 19, pellets: 8, rof: 1.55, range: 142, pen: 0.25, kb: 12, burn: 15, upgradeCost: 230, desc: 'Incendiary shells' }
+          { title: 'Shotgunner', dmg: 10, pellets: 6, rof: 1.05, range: 118, pen: 0.05, kb: 8, burn: 0, desc: '6-pellet stagger blast' },
+          { title: 'Riot Breacher', dmg: 14, pellets: 7, rof: 1.30, range: 130, pen: 0.15, kb: 10, burn: 0, upgradeCost: 135, desc: '7 pellets + knockback' },
+          { title: 'Pyro Breacher', dmg: 19, pellets: 8, rof: 1.55, range: 142, pen: 0.25, kb: 12, burn: 15, upgradeCost: 230, desc: "Dragon's Breath shells" }
         ]
       },
       sniper: {
         id: 'sniper',
         key: '3',
-        name: 'Sniper Watch',
+        name: 'Recon Sniper',
         short: 'Sniper',
         role: 'Armor Piercer',
         cost: 140,
@@ -542,16 +542,16 @@
         lightArc: 0.22,
         lightRangeMul: 1.02,
         tiers: [
-          { title: 'Sniper Watch', dmg: 64, rof: 0.58, range: 265, pen: 0.80, pierce: 1, critLit: 1.25, desc: 'Laser-guided AP rifle' },
-          { title: 'Marksman Rail', dmg: 112, rof: 0.68, range: 305, pen: 0.95, pierce: 2, critLit: 1.32, upgradeCost: 175, desc: 'Pierces 2 targets' },
-          { title: 'Barrett .50 Cal', dmg: 195, rof: 0.80, range: 345, pen: 1.0, pierce: 2, critLit: 1.40, splash: 38, upgradeCost: 275, desc: 'Armor shred + shockwave' }
+          { title: 'Recon Sniper', dmg: 64, rof: 0.58, range: 265, pen: 0.80, pierce: 1, critLit: 1.25, desc: 'Laser-guided AP rifle' },
+          { title: 'Ghost Marksman', dmg: 112, rof: 0.68, range: 305, pen: 0.95, pierce: 2, critLit: 1.32, upgradeCost: 175, desc: 'Pierces 2 targets' },
+          { title: 'Barrett Recon', dmg: 195, rof: 0.80, range: 345, pen: 1.0, pierce: 2, critLit: 1.40, splash: 38, upgradeCost: 275, desc: 'Armor shred + shockwave' }
         ]
       },
       cryo: {
         id: 'cryo',
         key: '4',
-        name: 'Cryo Emitter',
-        short: 'Cryo',
+        name: 'Cryo Tech',
+        short: 'Cryo Tech',
         role: 'Freeze + Amp',
         cost: 115,
         color: '#38bdf8',
@@ -559,16 +559,16 @@
         lightArc: 0.58,
         lightRangeMul: 1.1,
         tiers: [
-          { title: 'Cryo Emitter', dmg: 11, rof: 1.25, range: 140, pen: 0.5, splash: 45, slow: 0.38, slowDur: 2.3, amp: 1.15, desc: 'Slows 38% & chills' },
-          { title: 'Sub-Zero Array', dmg: 19, rof: 1.45, range: 156, pen: 0.65, splash: 58, slow: 0.48, slowDur: 2.8, amp: 1.22, upgradeCost: 145, desc: 'Wide chill +22% dmg taken' },
-          { title: 'Glacial Core', dmg: 30, rof: 1.65, range: 174, pen: 0.85, splash: 72, slow: 0.58, slowDur: 3.3, amp: 1.28, stunChance: 0.16, upgradeCost: 235, desc: 'Deep freeze lockdown' }
+          { title: 'Cryo Tech', dmg: 11, rof: 1.25, range: 140, pen: 0.5, splash: 45, slow: 0.38, slowDur: 2.3, amp: 1.15, desc: 'Slows 38% & chills' },
+          { title: 'Sub-Zero Spec', dmg: 19, rof: 1.45, range: 156, pen: 0.65, splash: 58, slow: 0.48, slowDur: 2.8, amp: 1.22, upgradeCost: 145, desc: 'Wide chill +22% dmg taken' },
+          { title: 'Glacial Warden', dmg: 30, rof: 1.65, range: 174, pen: 0.85, splash: 72, slow: 0.58, slowDur: 3.3, amp: 1.28, stunChance: 0.16, upgradeCost: 235, desc: 'Deep freeze lockdown' }
         ]
       },
       mortar: {
         id: 'mortar',
         key: '5',
-        name: 'Howitzer Mortar',
-        short: 'Mortar',
+        name: 'Demo Crew',
+        short: 'Demo',
         role: 'Heavy AoE',
         cost: 165,
         color: '#a3e635',
@@ -576,9 +576,9 @@
         lightArc: 0.48,
         lightRangeMul: 0.85,
         tiers: [
-          { title: 'Howitzer Mortar', dmg: 58, rof: 0.42, range: 255, minRange: 65, pen: 0.50, splash: 68, burn: 0, salvo: 1, desc: 'High-explosive shell' },
-          { title: 'Thermobaric Tube', dmg: 96, rof: 0.48, range: 285, minRange: 65, pen: 0.65, splash: 84, burn: 14, salvo: 1, upgradeCost: 195, desc: 'Napalm burn zone' },
-          { title: 'Hellfire Battery', dmg: 135, rof: 0.56, range: 315, minRange: 60, pen: 0.80, splash: 96, burn: 20, salvo: 2, upgradeCost: 295, desc: 'Dual salvo + stun' }
+          { title: 'Demo Specialist', dmg: 58, rof: 0.42, range: 255, minRange: 65, pen: 0.50, splash: 68, burn: 0, salvo: 1, desc: 'High-explosive mortar' },
+          { title: 'Napalm Sapper', dmg: 96, rof: 0.48, range: 285, minRange: 65, pen: 0.65, splash: 84, burn: 14, salvo: 1, upgradeCost: 195, desc: 'Napalm burn zone' },
+          { title: 'Hellfire Crew', dmg: 135, rof: 0.56, range: 315, minRange: 60, pen: 0.80, splash: 96, burn: 20, salvo: 2, upgradeCost: 295, desc: 'Dual salvo + stun' }
         ]
       }
     };
@@ -617,7 +617,7 @@
     const ABILITY_DEFS = [
       { id: 'flare', key: 'Q', name: 'Flare', cd: 20, targeted: true, color: '#fb7185', desc: 'Lights fog 11s, reveals Stalkers, +20% dmg' },
       { id: 'cryo', key: 'W', name: 'Cryo', cd: 34, targeted: true, color: '#38bdf8', desc: 'Freezes horde solid 3.0s + frost slick' },
-      { id: 'overdrive', key: 'E', name: 'Boost', cd: 42, targeted: false, color: '#f59e0b', desc: 'All turrets +65% fire rate for 7s' },
+      { id: 'overdrive', key: 'E', name: 'Boost', cd: 42, targeted: false, color: '#f59e0b', desc: 'All survivors +65% fire rate for 7s' },
       { id: 'airstrike', key: 'R', name: 'Strike', cd: 55, targeted: true, color: '#f97316', desc: '5-bomb gunship carpet barrage' }
     ];
 
@@ -1357,7 +1357,7 @@
           state.shake = Math.max(state.shake, 9);
           haptic(35);
           spawnShockwave(z.x, z.y, 120, '#fb7185');
-          showToast('⚠ BOSS ROAR — TURRETS JOLTED!');
+          showToast('⚠ BOSS ROAR — SQUAD JOLTED!');
           for (const tw of state.towers) {
             if (Math.hypot(tw.x - z.x, tw.y - z.y) <= 120) {
               tw.stunTimer = Math.max(tw.stunTimer, 1.2);
@@ -2342,6 +2342,7 @@
     }
 
     function drawRoundedRect(c, x, y, w, h, r) {
+      c.beginPath();
       if (typeof c.roundRect === 'function') {
         c.roundRect(x, y, w, h, r);
         return;
@@ -2355,96 +2356,454 @@
       c.quadraticCurveTo(x, y + h, x, y + h - r);
       c.lineTo(x, y + r);
       c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    function drawSurvivorSprite(c, type, tier, recoilPx, breathe, muzzleFlash) {
+      const def = TOWER_DEFS[type];
+      const bob = Math.sin(breathe) * 0.45;
+      c.save();
+
+      // Subtle survivor shadow under boots/body
+      c.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      c.beginPath();
+      c.ellipse(-2, 1.5, 11.5, 12.5, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Stance boots peeking slightly behind/beside shoulders
+      c.fillStyle = '#0f172a';
+      c.beginPath();
+      c.ellipse(-5, -8.5, 4.2, 2.7, -0.25, 0, Math.PI * 2);
+      c.ellipse(-4, 8.5, 4.2, 2.7, 0.25, 0, Math.PI * 2);
+      c.fill();
+
+      // Class-specific backpack / gear behind torso
+      if (type === 'mg') {
+        // Tactical olive ammo pack + brass ammo belt feed
+        c.fillStyle = '#5c4b32';
+        drawRoundedRect(c, -12.5, -7, 6.5, 14, 2);
+        c.fill();
+        c.strokeStyle = '#92784e';
+        c.lineWidth = 1;
+        c.stroke();
+        if (tier >= 1) {
+          // Brass ammo belt linking pack to weapon
+          c.strokeStyle = '#fbbf24';
+          c.lineWidth = 2.1;
+          c.setLineDash([2.2, 1.6]);
+          c.beginPath();
+          c.moveTo(-7, 6);
+          c.quadraticCurveTo(-1, 9.5, 5 - recoilPx * 0.5, 4);
+          c.stroke();
+          c.setLineDash([]);
+        }
+      } else if (type === 'shotgun') {
+        // Breacher shell sling / Mk III fuel tank
+        if (tier === 2) {
+          c.fillStyle = '#b91c1c';
+          drawRoundedRect(c, -12.5, -6.5, 6, 13, 2.5);
+          c.fill();
+          c.fillStyle = '#f97316';
+          c.fillRect(-11.5, -3.5, 4, 7);
+        } else {
+          c.fillStyle = '#3b2f2f';
+          drawRoundedRect(c, -11.5, -6, 5, 12, 2);
+          c.fill();
+          // Red shotgun shell pips
+          c.fillStyle = '#ef4444';
+          for (let sy = -4.2; sy <= 3.8; sy += 2.6) c.fillRect(-10.5, sy, 3, 1.6);
+        }
+      } else if (type === 'sniper') {
+        // Camo ghillie cloak trailing behind shoulders
+        c.fillStyle = '#253529';
+        c.beginPath();
+        c.moveTo(-4, -10.5);
+        c.quadraticCurveTo(-14, -7, -13.5, 0);
+        c.quadraticCurveTo(-14, 7, -4, 10.5);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = '#3f5944';
+        c.lineWidth = 1.1;
+        c.stroke();
+        // Ghillie foliage flecks
+        c.fillStyle = '#4d6b47';
+        c.fillRect(-11, -5, 3, 2);
+        c.fillRect(-10, 3, 3.2, 2);
+        if (tier >= 1) {
+          c.fillStyle = '#1e2c22';
+          c.fillRect(-12, -1.5, 4, 3);
+        }
+      } else if (type === 'cryo') {
+        // Liquid-nitrogen cryo tanks strapped to back
+        const tankCount = tier === 0 ? 1 : 2;
+        if (tankCount === 1) {
+          c.fillStyle = '#0369a1';
+          drawRoundedRect(c, -13, -5.5, 7, 11, 3);
+          c.fill();
+          c.fillStyle = '#7dd3fc';
+          c.fillRect(-11.2, -3.5, 3.4, 7);
+        } else {
+          c.fillStyle = '#0369a1';
+          drawRoundedRect(c, -13.5, -8.5, 7, 7, 3);
+          c.fill();
+          drawRoundedRect(c, -13.5, 1.5, 7, 7, 3);
+          c.fill();
+          c.fillStyle = tier === 2 ? '#e0f2fe' : '#7dd3fc';
+          c.fillRect(-11.8, -7, 3.4, 4);
+          c.fillRect(-11.8, 3, 3.4, 4);
+        }
+        // Cryo coolant hose to right arm
+        c.strokeStyle = '#38bdf8';
+        c.lineWidth = 1.7;
+        c.beginPath();
+        c.moveTo(-8, 6.5);
+        c.quadraticCurveTo(0, 11, 6 - recoilPx * 0.5, 5.5);
+        c.stroke();
+      } else if (type === 'mortar') {
+        // Heavy demo rucksack + spare green mortar shells
+        c.fillStyle = '#364631';
+        drawRoundedRect(c, -13, -8, 7, 16, 2.5);
+        c.fill();
+        c.fillStyle = tier >= 1 ? '#f97316' : '#a3e635';
+        c.beginPath();
+        c.arc(-9.5, -4, 2, 0, Math.PI * 2);
+        c.arc(-9.5, 4, 2, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      // Shoulders & Tactical Jacket/Vest
+      const vestColors = {
+        mg: tier === 2 ? '#334155' : '#4a5544',
+        shotgun: tier === 2 ? '#432018' : '#334155',
+        sniper: '#2d3f31',
+        cryo: '#dbeafe',
+        mortar: '#3f4f38'
+      };
+      const trimColors = {
+        mg: '#f59e0b',
+        shotgun: '#fb923c',
+        sniper: '#ef4444',
+        cryo: '#0284c7',
+        mortar: '#a3e635'
+      };
+      const skinColor = type === 'cryo' ? '#cbd5e1' : '#e0b48c';
+      const gloveColor = type === 'cryo' ? '#0284c7' : '#1e293b';
+
+      c.fillStyle = vestColors[type];
+      c.beginPath();
+      c.ellipse(-1.5 + bob * 0.4, 0, 7.6, 10.6, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = 'rgba(15, 23, 42, 0.75)';
+      c.lineWidth = 1.2;
+      c.stroke();
+
+      // Shoulder armor pads (Mk II+ or Breacher/Heavy)
+      if (tier >= 1 || type === 'shotgun') {
+        c.fillStyle = tier === 2 ? '#1e293b' : '#475569';
+        c.beginPath();
+        c.ellipse(-1, -9.2, 4.2, 2.8, 0.2, 0, Math.PI * 2);
+        c.ellipse(-1, 9.2, 4.2, 2.8, -0.2, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = trimColors[type];
+        c.fillRect(-2.5, -10.3, 3, 1.3);
+        c.fillRect(-2.5, 9.0, 3, 1.3);
+      }
+
+      // Arms + Weapon (recoil pulls gun & forearms back naturally)
+      c.save();
+      c.translate(-recoilPx, 0);
+
+      // Left & Right Arms reaching forward to brace weapon
+      const sleeveCol = type === 'cryo' ? '#bfdbfe' : (type === 'sniper' ? '#364d3b' : '#293548');
+      c.strokeStyle = sleeveCol;
+      c.lineWidth = 3.6;
+      c.lineCap = 'round';
+      c.beginPath();
+      // Left support arm
+      c.moveTo(0, -8.5);
+      c.lineTo(8.5, type === 'mortar' ? -5.5 : -2.2);
+      // Right trigger arm
+      c.moveTo(0, 8.5);
+      c.lineTo(6.5, type === 'mortar' ? 5.5 : 3.2);
+      c.stroke();
+
+      // Weapon held in hands
+      let muzzleX = 21;
+      let muzzleY = 0;
+
+      if (type === 'mg') {
+        muzzleX = tier === 2 ? 23 : 21;
+        muzzleY = 1.2;
+        if (tier === 2) {
+          // Rotary Vulcan Minigun
+          c.fillStyle = '#334155';
+          c.fillRect(3, -3.5, 10, 8);
+          c.fillStyle = '#94a3b8';
+          c.fillRect(12, -2.8, 11, 2);
+          c.fillRect(12, 0.2, 11, 2);
+          c.fillRect(12, 3.2, 11, 2);
+          c.fillStyle = '#f59e0b';
+          c.fillRect(17, -3.4, 2.2, 9.2);
+        } else if (tier === 1) {
+          // Heavy SAW LMG with twin drum + bipod
+          c.fillStyle = '#1e293b';
+          c.fillRect(3, -2, 11, 5.8);
+          c.fillStyle = '#f59e0b';
+          c.fillRect(7, 3.2, 4.5, 3);
+          c.fillStyle = '#cbd5e1';
+          c.fillRect(13, -1, 9, 3.4);
+          c.fillStyle = '#475569';
+          c.fillRect(19, -1.5, 3, 4.4);
+        } else {
+          // Tactical Assault Rifle
+          c.fillStyle = '#1e293b';
+          c.fillRect(3, -1.2, 11, 4.2);
+          c.fillStyle = '#94a3b8';
+          c.fillRect(13, -0.4, 8, 2.4);
+          c.fillStyle = '#f59e0b';
+          c.fillRect(7, -0.5, 3.5, 2.8);
+        }
+      } else if (type === 'shotgun') {
+        muzzleX = 20;
+        muzzleY = 1.0;
+        // Heavy pump / auto-shotgun / Dragon's Breath scattergun
+        c.fillStyle = '#78350f';
+        c.fillRect(2, -1.4, 6, 4.2);
+        c.fillStyle = '#334155';
+        c.fillRect(7, -2.4, 8, 6.2);
+        c.fillStyle = tier === 2 ? '#f97316' : '#cbd5e1';
+        c.fillRect(14, -2.0, 6.5, 5.2);
+        // Wide muzzle choke
+        c.fillStyle = '#0f172a';
+        c.fillRect(18.5, -2.8, 2.5, 6.8);
+        if (tier >= 1) {
+          c.fillStyle = '#fb923c';
+          c.beginPath();
+          c.arc(10.5, 4.5, 3.2, 0, Math.PI * 2);
+          c.fill();
+        }
+      } else if (type === 'sniper') {
+        muzzleX = tier === 2 ? 27 : 25;
+        muzzleY = 0.8;
+        // Long precision rifle + scope + muzzle brake
+        c.fillStyle = '#1f2937';
+        c.fillRect(2, -1.5, 11, 4.2);
+        c.fillStyle = '#cbd5e1';
+        c.fillRect(12, -0.6, tier === 2 ? 15 : 13, 2.4);
+        // Optic scope
+        c.fillStyle = '#0f172a';
+        c.fillRect(6, -3.2, 7.5, 2.4);
+        c.fillStyle = '#ef4444';
+        c.fillRect(12.2, -2.9, 1.5, 1.8);
+        if (tier === 2) {
+          // .50 cal heavy muzzle brake
+          c.fillStyle = '#475569';
+          c.fillRect(24.5, -2.2, 3.5, 5.6);
+        }
+      } else if (type === 'cryo') {
+        muzzleX = 20;
+        muzzleY = 0.5;
+        // Frost-nozzle cryo emitter gun
+        c.fillStyle = '#0c4a6e';
+        drawRoundedRect(c, 3, -3.5, 11, 7.5, 2);
+        c.fill();
+        c.fillStyle = '#38bdf8';
+        c.fillRect(6, -2.2, 6, 4.8);
+        // Flared emitter dish
+        c.fillStyle = '#bae6fd';
+        c.beginPath();
+        c.moveTo(13, -3);
+        c.lineTo(19.5, -5.2);
+        c.lineTo(19.5, 5.8);
+        c.lineTo(13, 3.5);
+        c.closePath();
+        c.fill();
+      } else if (type === 'mortar') {
+        muzzleX = 19;
+        muzzleY = 0;
+        // Heavy mortar / grenade launcher tube braced in front of survivor
+        c.fillStyle = '#475569';
+        drawRoundedRect(c, 4, -5.2, 14, 10.4, 3);
+        c.fill();
+        c.strokeStyle = '#94a3b8';
+        c.lineWidth = 1;
+        c.stroke();
+        // Dark mortar bore
+        c.fillStyle = '#020617';
+        c.beginPath();
+        c.arc(15.5, 0, 3.8, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = def.color;
+        c.lineWidth = 1.4;
+        c.stroke();
+        if (tier === 2) {
+          // Twin Hellfire rail trim
+          c.fillStyle = '#a3e635';
+          c.fillRect(6, -6.2, 7, 1.8);
+          c.fillRect(6, 4.4, 7, 1.8);
+        }
+      }
+
+      // Gloved hands gripping weapon
+      c.fillStyle = gloveColor;
+      c.beginPath();
+      c.arc(9, type === 'mortar' ? -5 : -1.8, 2.3, 0, Math.PI * 2);
+      c.arc(6.5, type === 'mortar' ? 5 : 3.2, 2.3, 0, Math.PI * 2);
+      c.fill();
+
+      // Muzzle flash at exact barrel tip
+      if (muzzleFlash > 0) {
+        c.fillStyle = type === 'cryo' ? '#7dd3fc' : (type === 'mortar' ? '#bef264' : '#fef08a');
+        c.beginPath();
+        c.moveTo(muzzleX, muzzleY);
+        c.lineTo(muzzleX + 11, muzzleY - 5.5);
+        c.lineTo(muzzleX + 7, muzzleY);
+        c.lineTo(muzzleX + 11, muzzleY + 5.5);
+        c.closePath();
+        c.fill();
+      }
+      c.restore();
+
+      // Survivor Head / Helmet / Hood (always sits cleanly atop shoulders)
+      const hx = -0.5 + bob * 0.3;
+      const hy = 0;
+
+      // Neck/face peek at front edge
+      c.fillStyle = skinColor;
+      c.beginPath();
+      c.arc(hx + 2.2, hy, 5.2, -1.1, 1.1);
+      c.fill();
+
+      if (type === 'mg') {
+        // Combat helmet + tactical goggles strap + headlamp
+        c.fillStyle = tier === 2 ? '#1e293b' : '#3f4f3c';
+        c.beginPath();
+        c.arc(hx, hy, 6.4, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#0f172a';
+        c.lineWidth = 1.1;
+        c.stroke();
+        // Goggle/visor band
+        c.fillStyle = tier === 2 ? '#fbbf24' : '#f59e0b';
+        c.fillRect(hx + 2.2, hy - 4.4, 2.8, 8.8);
+        // Tiny glowing headlamp dot on front of helmet
+        c.fillStyle = '#fef08a';
+        c.beginPath();
+        c.arc(hx + 5.4, hy, 1.5, 0, Math.PI * 2);
+        c.fill();
+      } else if (type === 'shotgun') {
+        // Breacher cap / riot helmet with blast visor
+        c.fillStyle = tier === 0 ? '#7c2d12' : '#1e293b';
+        c.beginPath();
+        c.arc(hx, hy, 6.4, 0, Math.PI * 2);
+        c.fill();
+        // Visor / brim
+        c.fillStyle = tier === 2 ? '#fb923c' : (tier === 1 ? '#94a3b8' : '#431407');
+        c.beginPath();
+        c.arc(hx + 1.5, hy, 6.1, -0.95, 0.95);
+        c.fill();
+        if (tier >= 1) {
+          c.strokeStyle = '#fed7aa';
+          c.lineWidth = 1.1;
+          c.beginPath();
+          c.arc(hx + 1.5, hy, 5.2, -0.75, 0.75);
+          c.stroke();
+        }
+      } else if (type === 'sniper') {
+        // Camo recon hood + glowing red NVG optics
+        c.fillStyle = '#2d4232';
+        c.beginPath();
+        c.arc(hx - 0.5, hy, 6.6, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#142017';
+        c.lineWidth = 1.1;
+        c.stroke();
+        // Dual red recon NVG lenses
+        c.fillStyle = '#ef4444';
+        c.beginPath();
+        c.arc(hx + 4.4, hy - 2.1, 1.6, 0, Math.PI * 2);
+        c.arc(hx + 4.4, hy + 2.1, 1.6, 0, Math.PI * 2);
+        c.fill();
+      } else if (type === 'cryo') {
+        // White hazmat hood + bright cyan respirator faceplate
+        c.fillStyle = '#f1f5f9';
+        c.beginPath();
+        c.arc(hx, hy, 6.5, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#64748b';
+        c.lineWidth = 1;
+        c.stroke();
+        c.fillStyle = '#38bdf8';
+        c.beginPath();
+        c.arc(hx + 2.2, hy, 4.6, -0.95, 0.95);
+        c.fill();
+        c.fillStyle = '#e0f2fe';
+        c.fillRect(hx + 4.2, hy - 2.2, 1.4, 4.4);
+      } else if (type === 'mortar') {
+        // Demo blast helmet with lime hazard stripe + earmuffs
+        c.fillStyle = '#1e293b';
+        c.fillRect(hx - 2.5, hy - 7.6, 4.5, 15.2); // hearing protection earmuffs
+        c.fillStyle = '#4d5d42';
+        c.beginPath();
+        c.arc(hx, hy, 6.4, 0, Math.PI * 2);
+        c.fill();
+        // Lime tactical stripe across helmet
+        c.fillStyle = '#a3e635';
+        c.fillRect(hx - 4.5, hy - 1.4, 9.5, 2.8);
+        c.fillStyle = '#fef08a';
+        c.beginPath();
+        c.arc(hx + 5.2, hy, 1.4, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      c.restore();
     }
 
     function drawTower(tw) {
       const def = TOWER_DEFS[tw.type];
-      const recoilPx = tw.recoil * 4.5;
+      const recoilPx = tw.recoil * 4.2;
 
       ctx.save();
       ctx.translate(tw.x, tw.y);
 
-      ctx.fillStyle = '#1e293b';
-      ctx.strokeStyle = tw === state.selectedTower ? '#f59e0b' : 'rgba(148,163,184,0.35)';
-      ctx.lineWidth = tw === state.selectedTower ? 2.2 : 1.3;
+      // Fortified Survivor Sandbag Outpost Pad
+      ctx.fillStyle = 'rgba(15, 23, 36, 0.88)';
       ctx.beginPath();
-      drawRoundedRect(ctx, -18, -18, 36, 36, 6);
+      ctx.arc(0, 0, 18.5, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.strokeStyle = tw === state.selectedTower
+        ? '#f59e0b'
+        : (tw.tier === 2 ? 'rgba(52, 211, 153, 0.52)' : 'rgba(148, 163, 184, 0.28)');
+      ctx.lineWidth = tw === state.selectedTower ? 2.4 : 1.3;
       ctx.stroke();
 
+      // Sandbag parapet arcs around the outpost rim
+      ctx.save();
+      const bagAngles = [-2.45, -1.8, -0.65, 0.65, 1.8, 2.45];
+      for (let i = 0; i < bagAngles.length; i++) {
+        const a = bagAngles[i];
+        ctx.save();
+        ctx.rotate(a);
+        ctx.fillStyle = tw.tier >= 1 ? '#57534e' : '#78684c';
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)';
+        ctx.lineWidth = 0.9;
+        drawRoundedRect(ctx, 13.8, -4.4, 5.2, 8.8, 2.4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Mk I–III rank chevron pips tucked cleanly at bottom rim
       for (let t = 0; t <= tw.tier; t++) {
         ctx.fillStyle = t === 2 ? '#34d399' : '#f59e0b';
-        ctx.fillRect(-14 + t * 7, 12, 5, 3);
+        ctx.fillRect(-10 + t * 7.5, 14.5, 5.5, 3);
       }
 
+      // Draw rotated armed Survivor standing in the outpost
       ctx.rotate(tw.angle);
-      ctx.translate(-recoilPx, 0);
-
-      if (tw.type === 'mg') {
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(6, -5.5, 16, 3.2);
-        ctx.fillRect(6, 2.3, 16, 3.2);
-        if (tw.tier === 2) ctx.fillRect(8, -1.5, 16, 3);
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(-9, -9, 18, 18);
-        ctx.fillStyle = def.color;
-        ctx.fillRect(-5, -5, 8, 10);
-      } else if (tw.type === 'shotgun') {
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(5, -6, 15, 12);
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(15, -4, 5, 8);
-        ctx.fillStyle = '#475569';
-        ctx.beginPath();
-        ctx.arc(-2, 0, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = def.color;
-        ctx.fillRect(-7, -4, 8, 8);
-      } else if (tw.type === 'sniper') {
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(4, -2, 24, 4);
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(22, -3, 6, 6);
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(-10, -7, 17, 14);
-        ctx.fillStyle = def.color;
-        ctx.fillRect(-4, -3, 9, 6);
-      } else if (tw.type === 'cryo') {
-        ctx.fillStyle = '#0284c7';
-        ctx.beginPath();
-        ctx.arc(0, 0, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#bae6fd';
-        ctx.fillRect(5, -5, 14, 10);
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (tw.type === 'mortar') {
-        ctx.fillStyle = '#3f4f38';
-        ctx.beginPath();
-        ctx.arc(-2, 0, 12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#64748b';
-        ctx.fillRect(0, -6.5, 18, 13);
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(16, 0, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = def.color;
-        ctx.fillRect(-7, -3, 7, 6);
-      }
-
-      if (tw.muzzleFlash > 0) {
-        ctx.fillStyle = tw.type === 'cryo' ? '#7dd3fc' : '#fef08a';
-        ctx.beginPath();
-        ctx.moveTo(20, 0);
-        ctx.lineTo(31, -6);
-        ctx.lineTo(27, 0);
-        ctx.lineTo(31, 6);
-        ctx.closePath();
-        ctx.fill();
-      }
+      drawSurvivorSprite(ctx, tw.type, tw.tier, recoilPx, state.time * 3.4 + tw.col * 1.7 + tw.row, tw.muzzleFlash);
       ctx.restore();
 
       if (tw.stunTimer > 0) {
@@ -2452,7 +2811,7 @@
         ctx.strokeStyle = '#a3e635';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(tw.x, tw.y, 17, 0, Math.PI * 2);
+        ctx.arc(tw.x, tw.y, 19, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       } else if (tw.acidTimer > 0) {
@@ -2461,15 +2820,15 @@
         ctx.setLineDash([4, 3]);
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(tw.x, tw.y, 17, 0, Math.PI * 2);
+        ctx.arc(tw.x, tw.y, 19, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       } else if (state.overdriveTimer > 0) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.78)';
+        ctx.lineWidth = 1.7;
         ctx.beginPath();
-        ctx.arc(tw.x, tw.y, 20 + Math.sin(state.time * 16) * 2, 0, Math.PI * 2);
+        ctx.arc(tw.x, tw.y, 21 + Math.sin(state.time * 16) * 2, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -2702,6 +3061,12 @@
         ctx.beginPath();
         ctx.arc(cx, cy, tier.range, 0, Math.PI * 2);
         ctx.stroke();
+
+        // Translucent survivor deployment silhouette
+        ctx.setLineDash([]);
+        ctx.globalAlpha = valid ? 0.62 : 0.32;
+        ctx.translate(cx, cy);
+        drawSurvivorSprite(ctx, state.selectedBuild, 0, 0, state.time * 3, 0);
         ctx.restore();
       }
     }
@@ -2742,21 +3107,57 @@
     function towerIconSvg(typeId) {
       const col = TOWER_DEFS[typeId].color;
       const paths = {
-        mg: `<rect x="5" y="7" width="10" height="10" rx="2" fill="#334155"/><rect x="13" y="8.5" width="8" height="2.4" fill="${col}"/><rect x="13" y="13.1" width="8" height="2.4" fill="${col}"/>`,
-        shotgun: `<circle cx="10" cy="12" r="6" fill="#334155"/><path d="M13 8l7-2v12l-7-2z" fill="${col}"/>`,
-        sniper: `<rect x="4" y="8" width="9" height="8" rx="1.5" fill="#334155"/><rect x="11" y="10.8" width="11" height="2.4" fill="${col}"/><circle cx="19" cy="12" r="1.5" fill="#fff"/>`,
-        cryo: `<circle cx="12" cy="12" r="7" fill="#0c4a6e" stroke="${col}" stroke-width="2"/><path d="M12 6v12M6 12h12M8 8l8 8M16 8l-8 8" stroke="${col}" stroke-width="1.5"/>`,
-        mortar: `<circle cx="10" cy="13" r="6" fill="#334155"/><path d="M9 12L18 4l3 3-9 8z" fill="${col}"/>`
+        mg: `
+          <rect x="2.5" y="7" width="4" height="10" rx="1.5" fill="#78684c"/>
+          <ellipse cx="9" cy="12" rx="4.5" ry="6.5" fill="#4a5544"/>
+          <path d="M9.5 6.8L15 10.5M9.5 17.2L14 14" stroke="#293548" stroke-width="2.3" stroke-linecap="round"/>
+          <rect x="12" y="10.2" width="10" height="3.2" rx="1" fill="#94a3b8"/>
+          <rect x="14" y="10.8" width="4" height="2" fill="${col}"/>
+          <circle cx="9.2" cy="12" r="4.2" fill="#3f4f3c" stroke="#0f172a" stroke-width="0.9"/>
+          <rect x="10.5" y="9" width="2.2" height="6" rx="0.8" fill="${col}"/>`,
+        shotgun: `
+          <rect x="2.8" y="7.5" width="3.8" height="9" rx="1.5" fill="#3b2f2f"/>
+          <ellipse cx="9" cy="12" rx="4.8" ry="6.8" fill="#334155"/>
+          <path d="M9.5 6.5L15 10.2M9.5 17.5L14 14.2" stroke="#293548" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="11.5" y="9.8" width="9.5" height="4.4" rx="1" fill="${col}"/>
+          <rect x="19" y="9.2" width="2.2" height="5.6" fill="#0f172a"/>
+          <circle cx="9.2" cy="12" r="4.2" fill="#1e293b" stroke="#0f172a" stroke-width="0.9"/>
+          <path d="M11 8.4a4.2 4.2 0 0 1 0 7.2z" fill="${col}"/>`,
+        sniper: `
+          <path d="M8 5.2C3 7.5 3 16.5 8 18.8z" fill="#253529"/>
+          <ellipse cx="8.8" cy="12" rx="4.2" ry="6.2" fill="#2d3f31"/>
+          <path d="M9.2 7L14.5 10.6M9.2 17L13.5 13.6" stroke="#364d3b" stroke-width="2.1" stroke-linecap="round"/>
+          <rect x="10.5" y="11" width="12.5" height="2.2" rx="0.8" fill="#cbd5e1"/>
+          <rect x="13" y="9.3" width="4.5" height="1.6" fill="${col}"/>
+          <circle cx="8.8" cy="12" r="4.3" fill="#2d4232" stroke="#142017" stroke-width="0.9"/>
+          <circle cx="11.6" cy="10.6" r="1.1" fill="${col}"/>
+          <circle cx="11.6" cy="13.4" r="1.1" fill="${col}"/>`,
+        cryo: `
+          <rect x="2.5" y="6.8" width="4.2" height="4.5" rx="1.5" fill="#0369a1"/>
+          <rect x="2.5" y="12.7" width="4.2" height="4.5" rx="1.5" fill="#0369a1"/>
+          <ellipse cx="9" cy="12" rx="4.5" ry="6.4" fill="#dbeafe"/>
+          <path d="M9.5 6.8L14.5 10M9.5 17.2L14 14.2" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M12.5 9.5h5l3.5-2v9l-3.5-2h-5z" fill="${col}"/>
+          <circle cx="9.2" cy="12" r="4.3" fill="#f1f5f9" stroke="#64748b" stroke-width="0.8"/>
+          <path d="M10.5 8.8a3.4 3.4 0 0 1 0 6.4z" fill="${col}"/>`,
+        mortar: `
+          <rect x="2.4" y="6.5" width="4.5" height="11" rx="1.6" fill="#364631"/>
+          <ellipse cx="9" cy="12" rx="4.6" ry="6.6" fill="#3f4f38"/>
+          <path d="M9.5 6.8L15 8.8M9.5 17.2L15 15.2" stroke="#293548" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="12.5" y="8.2" width="8.5" height="7.6" rx="2.4" fill="#64748b"/>
+          <circle cx="19" cy="12" r="2.6" fill="#020617" stroke="${col}" stroke-width="1.3"/>
+          <circle cx="9" cy="12" r="4.2" fill="#4d5d42" stroke="#0f172a" stroke-width="0.9"/>
+          <rect x="6.5" y="11" width="5.5" height="2" fill="${col}"/>`
       };
       return `<svg class="svg-icon" viewBox="0 0 24 24" fill="none">${paths[typeId]}</svg>`;
     }
 
     function bubbleDefaultSvg() {
       return `<svg class="svg-icon" viewBox="0 0 24 24" fill="none">
-        <rect x="4" y="9" width="11" height="10" rx="2.5" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
-        <rect x="13" y="11" width="7" height="2.5" rx="1" fill="#fcd34d"/>
-        <rect x="13" y="14.5" width="7" height="2.5" rx="1" fill="#fcd34d"/>
-        <path d="M9.5 3.5v4M7.5 5.5h4" stroke="#fcd34d" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="10.5" cy="17.5" rx="6.2" ry="4" fill="#334155" stroke="#f59e0b" stroke-width="1.4"/>
+        <circle cx="10.5" cy="9.8" r="4.4" fill="#3f4f3c" stroke="#fcd34d" stroke-width="1.4"/>
+        <rect x="8.2" y="8.8" width="4.6" height="2" rx="0.8" fill="#fcd34d"/>
+        <path d="M18.5 4.5v5M16 7h5" stroke="#fcd34d" stroke-width="2.2" stroke-linecap="round"/>
       </svg>`;
     }
 
@@ -2965,10 +3366,10 @@
       } else {
         bubbleBtn.classList.remove('armed');
         bubbleIcon.innerHTML = bubbleDefaultSvg();
-        bubbleLabel.textContent = 'Turrets';
+        bubbleLabel.textContent = 'Squad';
         bubbleBadge.textContent = String(affordableCount);
         clearBtn.classList.add('hidden');
-        hint.textContent = 'Pick a turret, or tap any empty tile';
+        hint.textContent = 'Pick a survivor, or tap any empty tile';
       }
       updateModeBanner();
     }
@@ -3190,7 +3591,7 @@
       updateHud();
       updateAbilityUI();
       updateInspector();
-      showToast('Tap any off-road tile or the Turrets bubble to build');
+      showToast('Tap any off-road tile or the Squad bubble to deploy');
     }
 
     // =========================================================================
